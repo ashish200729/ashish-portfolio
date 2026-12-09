@@ -9,7 +9,7 @@ Personal portfolio for Ashish Prajapati, built with React, TypeScript, Vite, Tai
 - Light/dark theme with persisted preference.
 - A full-year GitHub activity graph that fits without horizontal scrolling; small screens show two halves of the year.
 - Spotify now-playing activity with a selected-song fallback and retry, powered by server-side environment variables.
-- Three featured projects on the landing page, a full `/projects` index, and a detail page per project at `/projects/<slug>`, all driven by `src/data/projects.ts`.
+- Four featured projects on the landing page, a full `/projects` index, and a detail page per project at `/projects/<slug>`, all driven by `src/data/projects.ts`.
 - An optional product film on a project page (Ventmark's launch film), with its share image and `VideoObject` structured data.
 - Recent research and writing below Experience, plus a full `/research` index and individual working-paper or article pages.
 - Minimal experience rows, including one whose employer name and logo are blurred. The site's code contains only a placeholder; the real names deliberately appear only in the downloadable résumé.

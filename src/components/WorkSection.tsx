@@ -98,7 +98,7 @@ export default function WorkSection() {
             All {PROJECTS.length} projects<ArrowRight size={13} aria-hidden="true" />
           </Link>
         </div>
-        <div className="grid items-stretch gap-x-6 gap-y-9 sm:grid-cols-3">
+        <div className="grid items-stretch gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURED_PROJECTS.map(project => <FeaturedProject key={project.slug} project={project} />)}
         </div>
       </div>

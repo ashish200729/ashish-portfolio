@@ -29,7 +29,7 @@ export interface Project {
   period: string;
   year: string;
   status: string;
-  /** Shown on the landing page. Keep to exactly three. */
+  /** Shown on the landing page. Keep to exactly four. */
   featured?: boolean;
   /** Key of a glyph in `ProjectMark`, used when there is no `image`. */
   mark?: string;
@@ -173,18 +173,19 @@ export const PROJECTS: Project[] = [
   {
     slug: 'musterbot',
     name: 'MusterBot',
-    summary: 'A desktop app for a team of AI bots on the AI plan you already pay for.',
+    summary: 'An alternative to Grok Bot that runs your team of AI bots on your own computer.',
     role: 'Creator',
     period: 'Dec 2026 – Present',
     year: '2026',
     status: 'In development',
+    featured: true,
     mark: 'musterbot',
     overview:
-      'Each bot has one job, its own chats, a working folder, and a memory, and runs on the Claude Code, Codex, or Gemini CLI sign-in you already have. Everything lives in one SQLite file on your machine, and the same agent server can run headless on a server.',
+      'Like Grok Bot, it gives you a team of agents with a specialist for each job: they sign in to the apps you already use, remember how you like things done, and turn a request into a routine. Unlike it, the bots run on your own computer or server, on the Claude, ChatGPT, or Gemini plan you already pay for, instead of a cloud computer and a separate subscription.',
     highlights: [
-      'A messenger for your bots, with pixel characters that move only while their bot works.',
-      'Three access levels, from read-only to a terminal sandboxed to the bot’s folder.',
-      'Plugins (MCP servers), scheduled routines, and chats from Telegram or Slack.',
+      'Bots with one job each, their own chats, working folder, and memory, made one at a time or as a team.',
+      'Routines on a schedule or when an app changes, and chats from Telegram or Slack on your phone.',
+      'Access levels enforced by OS sandboxes; bots propose Gmail and Slack messages and you send them.',
     ],
     stack: ['TypeScript', 'Electron', 'React', 'Hono', 'SQLite'],
     links: [{ label: 'Website', url: 'https://musterbot-theta.vercel.app', kind: 'website' }],
