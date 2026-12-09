@@ -171,6 +171,40 @@ export const PROJECTS: Project[] = [
     },
   },
   {
+    slug: 'musterbot',
+    name: 'MusterBot',
+    summary: 'A desktop app for a team of AI bots on the AI plan you already pay for.',
+    role: 'Creator',
+    period: 'Dec 2026 – Present',
+    year: '2026',
+    status: 'In development',
+    mark: 'musterbot',
+    overview:
+      'Each bot has one job, its own chats, a working folder, and a memory, and runs on the Claude Code, Codex, or Gemini CLI sign-in you already have. Everything lives in one SQLite file on your machine, and the same agent server can run headless on a server.',
+    highlights: [
+      'A messenger for your bots, with pixel characters that move only while their bot works.',
+      'Three access levels, from read-only to a terminal sandboxed to the bot’s folder.',
+      'Plugins (MCP servers), scheduled routines, and chats from Telegram or Slack.',
+    ],
+    stack: ['TypeScript', 'Electron', 'React', 'Hono', 'SQLite'],
+    links: [{ label: 'Website', url: 'https://musterbot-theta.vercel.app', kind: 'website' }],
+    video: {
+      src: '/assets/projects/musterbot/launch.mp4',
+      poster: '/assets/projects/musterbot/launch-poster.jpg',
+      title: 'MusterBot launch film',
+      description:
+        'A 43-second launch film with an original score and no narration, drawn in pixel art. On-screen text: your own team of ai bots. Text a bot what you need. A whole team, working at once. One bot, one job. It only goes as far as you let it. Every bot has a memory. Ask once and it becomes a routine. Close the laptop: on your own server, they keep going. Bring the AI you already pay for, and 45 apps to plug in. Free, no account, runs on your computer. It ends on the MusterBot logo, “meet your first bot.”, and “free for mac, windows and linux”. The bots, chats, and tasks shown are illustrative.',
+      seconds: 43,
+      width: 1920,
+      height: 1080,
+      uploadDate: '2026-12-09',
+    },
+    socialImage: {
+      src: '/assets/projects/musterbot/social.png',
+      alt: 'The word musterbot in pixel type over a desert at sunset, with six pixel bot characters below.',
+    },
+  },
+  {
     slug: 'hitherto',
     name: 'Hitherto',
     summary: 'Temporal memory for coding agents that notices when code stops agreeing with it.',

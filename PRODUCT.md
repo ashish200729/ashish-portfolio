@@ -32,6 +32,8 @@ The current AI/ML internship employer and its product are confidential. Show a b
 
 Skills stay a single minimal line each in the introduction and About, including Rust and NestJS.
 
+MusterBot (repository `~/code/musterbot`, private) is Ashish's desktop app for a team of AI bots, started 2026-12-08. It is on `/projects` but not a Highlight. Its page shows the launch film from `suremrr/apps/video` and links only to the website (musterbot-theta.vercel.app, set as the repo's homepage). Its glyph is the app's own 12×12 pixel robot, drawn in text color like the other marks rather than its orange. Describe only what its README and site state; no user counts or download numbers.
+
 ## Research
 
 Hitherto (repository `~/code/strata`, private) is a personal research memory engine for coding agents. It has a project page and a working paper at `/research/hitherto-temporal-memory`, styled with the page-scoped `signal` theme at the user's request (a look in the spirit of a research report: monospace labels, one blue, a stat grid, animated figures). Do not compare its numbers with other memory products' published results, per the user; the runs are not like for like. Figures come from the repository's generated evaluation JSON (copied into `public/assets/research/hitherto/`), not from its README table, which can lag behind. Keep every caveat: synthetic agent-authored scenarios, retrieval-only benchmarks, the miscalibrated gate, one laptop, not peer reviewed, code not public. It is not a Highlight and is not on the résumé.
