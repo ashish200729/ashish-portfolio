@@ -32,7 +32,7 @@ The current AI/ML internship employer and its product are confidential. Show a b
 
 Skills stay a single minimal line each in the introduction and About, including Rust and NestJS.
 
-MusterBot (repository `~/code/musterbot`, private) is Ashish's desktop app for a team of AI bots, started 2026-12-08. It is on `/projects` but not a Highlight. Its page shows the launch film from `suremrr/apps/video` and links only to the website (musterbot-theta.vercel.app, set as the repo's homepage). Its glyph is the app's own 12×12 pixel robot, drawn in text color like the other marks rather than its orange. Describe only what its README and site state; no user counts or download numbers.
+MusterBot (repository `~/code/musterbot`, private) is Ashish's desktop app for a team of AI bots, started 2026-12-08. It is on `/projects` but not a Highlight. Its page shows the launch film from `suremrr/apps/video` and links only to the website (musterbot-theta.vercel.app, set as the repo's homepage). Its glyph is the app's own 12×12 pixel robot, drawn in text color like the other marks rather than its orange. Describe only what its README and site state; no user counts or download numbers. By the user's decision (2026-12-09) it is presented as an alternative to Grok Bot (SpaceXAI's "team of always-on agents"), following Grok Bot's own pitch: a team with a specialist for each job, apps, memory, routines, approvals, phone and desktop. Mirror only the parts MusterBot really has; the differences to state are that it runs on your own computer or server and on the AI plan you already pay for. Don't claim bots that message each other, a lead bot over the others, or learning a workflow by watching.
 
 ## Research
 
