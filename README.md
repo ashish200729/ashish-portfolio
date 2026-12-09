@@ -68,6 +68,15 @@ ffmpeg -ss 33.8 -i "$OUT/launch.mp4" -frames:v 1 -vf scale=1280:720:flags=lanczo
 ffmpeg -ss 33.8 -i "$SRC" -frames:v 1 -vf "scale=1200:675:flags=lanczos,crop=1200:630" "$OUT/social.png"
 ```
 
+MusterBot's film comes from the same `apps/video` project; its web render (`musterbot-launch-web.mp4`, 60 fps, about 7 MB, already faststart) is copied as is. The poster is the "your own team of ai bots." frame at 2.5 s, and the share image is MusterBot's own site card (`apps/site/public/og.png` in its repository):
+
+```sh
+OUT=public/assets/projects/musterbot
+cp ../suremrr/apps/video/out/musterbot-launch-web.mp4 "$OUT/launch.mp4"
+ffmpeg -ss 2.5 -i "$OUT/launch.mp4" -frames:v 1 -q:v 4 "$OUT/launch-poster.jpg"
+cp ../musterbot/apps/site/public/og.png "$OUT/social.png"
+```
+
 ## Tech Stack
 
 - React 18
