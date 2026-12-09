@@ -29,7 +29,7 @@ export interface Project {
   period: string;
   year: string;
   status: string;
-  /** Shown on the landing page. Keep to exactly three. */
+  /** Shown on the landing page. Keep to exactly four. */
   featured?: boolean;
   /** Key of a glyph in `ProjectMark`, used when there is no `image`. */
   mark?: string;
@@ -178,6 +178,7 @@ export const PROJECTS: Project[] = [
     period: 'Dec 2026 – Present',
     year: '2026',
     status: 'In development',
+    featured: true,
     mark: 'musterbot',
     overview:
       'Like Grok Bot, it gives you a team of agents with a specialist for each job: they sign in to the apps you already use, remember how you like things done, and turn a request into a routine. Unlike it, the bots run on your own computer or server, on the Claude, ChatGPT, or Gemini plan you already pay for, instead of a cloud computer and a separate subscription.',

@@ -21,10 +21,11 @@ const GLYPHS: Record<string, ReactNode> = {
       <path d="M8 40h32" strokeOpacity=".4" />
     </>
   ),
-  // MusterBot's pixel robot (apps/site/public/favicon.svg) on its 12-unit grid; the eyes are cut out.
+  // MusterBot's own pixel robot (apps/site/public/favicon.svg) in its brand colors, on its 12-unit grid.
   musterbot: (
-    <g transform="translate(4 4) scale(3.3333)" fill="currentColor" stroke="none" fillRule="evenodd" shapeRendering="crispEdges">
-      <path d="M5 0h2v2H5zM2 2h8v1H2zM1 3h10v1H1zM0 4h12v2H0zM1 6h10v2H1zM2 8h8v1H2zM3 9h2v2H3zM7 9h2v2H7zM3 4h2v2H3zM7 4h2v2H7z" />
+    <g transform="translate(1 1) scale(3.8333)" stroke="none" shapeRendering="crispEdges">
+      <path d="M5 0h2v2H5zM2 2h8v1H2zM1 3h10v1H1zM0 4h12v2H0zM1 6h10v2H1zM2 8h8v1H2zM3 9h2v2H3zM7 9h2v2H7z" fill="#ea7f2c" />
+      <path d="M3 4h2v2H3zM7 4h2v2H7z" fill="#fff" />
     </g>
   ),
   // Ventmark's own mark (packages/ui/src/lib/brand-mark.ts), a filled shape scaled onto the grid.
