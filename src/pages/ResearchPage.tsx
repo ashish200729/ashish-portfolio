@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Download } from 'lucide-react';
 import Link from '../components/Link';
 import MemoryField from '../components/MemoryField';
 import ResearchComparison from '../components/ResearchComparison';
@@ -50,21 +50,23 @@ function useActiveSection(ids: string[]) {
 
 export default function ResearchPage({ note }: { note: ResearchNote }) {
   const samples = useRef<HTMLUListElement>(null);
-  const signal = note.theme === 'signal';
+  const atlas = note.theme === 'atlas';
+  const numbered = note.theme === 'signal' || atlas;
   const abstractLabel = note.kind === 'working-paper' ? 'Abstract' : 'Overview';
   const contents = [
     { id: 'abstract', title: abstractLabel },
     ...(note.samples ? [{ id: 'samples', title: 'Listen' }] : []),
     ...note.sections.map(section => ({ id: section.id, title: section.title })),
     ...(note.references.length > 0 ? [{ id: 'references', title: 'References' }] : []),
+    ...(atlas && note.records?.length ? [{ id: 'records', title: 'Experiment records' }] : []),
   ];
-  const active = useActiveSection(signal ? contents.map(item => item.id) : []);
+  const active = useActiveSection(numbered ? contents.map(item => item.id) : []);
   const pauseOtherSamples = (event: SyntheticEvent<HTMLAudioElement>) => {
     const current = event.currentTarget;
     samples.current?.querySelectorAll('audio').forEach(audio => { if (audio !== current) audio.pause(); });
   };
 
-  const sectionHeading = (id: string, title: string, number?: number) => signal ? (
+  const sectionHeading = (id: string, title: string, number?: number) => numbered ? (
     <h2 id={`${id}-title`} className="mb-4">
       {number !== undefined && <span className={`${label} block text-ink-3`}>{String(number).padStart(2, '0')}</span>}
       <span className="mt-1 block text-lg font-normal leading-7 tracking-[-0.02em] text-ink">{title}</span>
@@ -74,12 +76,28 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
   );
 
   return (
-    <article className={`reading-column pt-10 sm:pt-12 ${signal ? 'paper-signal relative' : ''}`}>
-      <Link to="/research" className={signal ? `${label} inline-flex min-h-10 items-center gap-1.5 text-ink-2 transition-colors hover:text-ink` : 'text-link inline-flex min-h-10 items-center gap-1.5 text-xs no-underline'}>
-        <ArrowLeft size={13} aria-hidden="true" />{signal ? 'Research' : 'Research & writing'}
+    <article className={`reading-column pt-10 sm:pt-12 ${atlas ? 'paper-atlas' : note.theme === 'signal' ? 'paper-signal relative' : ''}`}>
+      <Link to="/research" className={numbered ? `${label} inline-flex min-h-10 items-center gap-1.5 text-ink-2 transition-colors hover:text-ink` : 'text-link inline-flex min-h-10 items-center gap-1.5 text-xs no-underline'}>
+        <ArrowLeft size={13} aria-hidden="true" />{numbered ? 'Research' : 'Research & writing'}
       </Link>
 
-      {signal ? (
+      {atlas && note.cover ? (
+        <header className="mt-6 sm:mt-9">
+          <p className={`${label} flex items-center gap-3 text-accent`}><span className="inline-block h-px w-7 bg-accent" />Working paper · {note.eyebrow}</p>
+          <h1 className="mt-4 text-balance text-[34px] font-medium leading-[1.1] tracking-[-0.045em] sm:text-[46px]">{note.title}</h1>
+          <p className="mt-5 text-[16px] leading-[1.65] text-ink-2">{note.summary}</p>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="citation_author text-sm font-medium">Ashish Prajapati</p>
+              <p className="mt-1 text-xs text-ink-3">{note.date} · Not peer reviewed</p>
+            </div>
+            {note.pdfUrl && <a href={note.pdfUrl} download className="inline-flex min-h-10 items-center gap-2 rounded-full bg-ink px-4 text-xs font-medium text-canvas transition-opacity hover:opacity-80"><Download size={14} aria-hidden="true" />Download PDF</a>}
+          </div>
+          <div className="relative left-1/2 mt-8 w-[min(880px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-2xl sm:mt-10">
+            <img src={note.cover.src} alt={note.cover.alt} width={2172} height={724} className="aspect-[2/1] w-full object-cover sm:aspect-[3/1]" />
+          </div>
+        </header>
+      ) : note.theme === 'signal' ? (
         <header className="mt-6">
           {note.eyebrow && <p className={`${label} text-ink-3`}>{note.eyebrow}</p>}
           <h1 className="mt-3 text-balance text-[26px] font-normal leading-[1.2] tracking-[-0.025em] text-ink sm:text-[32px]">{note.title}</h1>
@@ -109,8 +127,9 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
         </header>
       )}
 
-      {signal ? (
-        <nav aria-label="On this page" className="mt-9 border-y border-edge-subtle py-4 xl:absolute xl:right-full xl:top-0 xl:mr-12 xl:mt-0 xl:h-full xl:w-48 xl:border-0 xl:pt-[7.5rem]">
+      <div className={atlas ? 'relative' : 'contents'}>
+      {numbered ? (
+        <nav aria-label="On this page" className={`mt-9 border-y border-edge-subtle py-4 xl:absolute xl:right-full xl:top-0 xl:mr-12 xl:mt-0 xl:h-full xl:w-48 xl:border-0 ${atlas ? 'xl:pt-0' : 'xl:pt-[7.5rem]'}`}>
           <div className="xl:sticky xl:top-10">
             <p className={`${label} text-ink-3`}>On this page</p>
             <ol className="mt-3 grid gap-x-5 gap-y-0.5 sm:grid-cols-2 xl:grid-cols-1">
@@ -123,7 +142,7 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
                   >
                     <span className={`h-px shrink-0 transition-all duration-300 ${active === item.id ? 'w-5 bg-accent' : 'w-2.5 bg-edge group-hover:bg-ink-3'}`} aria-hidden="true" />
                     <span className="font-mono text-[10px] text-ink-3 tabular-nums" aria-hidden="true">{String(index).padStart(2, '0')}</span>
-                    <span className="truncate">{item.title}</span>
+                    <span className={atlas ? 'py-1 leading-4' : 'truncate'}>{item.title}</span>
                   </a>
                 </li>
               ))}
@@ -139,7 +158,7 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
         </nav>
       )}
 
-      <section id="abstract" className={signal ? 'mt-12' : 'mt-9'} aria-labelledby="abstract-title">
+      <section id="abstract" className={numbered ? 'mt-12' : 'mt-9'} aria-labelledby="abstract-title">
         {sectionHeading('abstract', abstractLabel)}
         <Paragraphs paragraphs={note.abstract} references={note.references} />
       </section>
@@ -165,7 +184,7 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
       )}
 
       {note.sections.map((section, index) => (
-        <section id={section.id} key={section.id} className={signal ? 'mt-14' : 'mt-10'} aria-labelledby={`${section.id}-title`}>
+        <section id={section.id} key={section.id} className={numbered ? 'mt-14' : 'mt-10'} aria-labelledby={`${section.id}-title`}>
           {sectionHeading(section.id, section.title, index + 1)}
           <Paragraphs paragraphs={section.paragraphs} references={note.references} />
           {section.comparison && <ResearchComparison comparison={section.comparison} />}
@@ -174,12 +193,12 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
       ))}
 
       {note.references.length > 0 && (
-        <section id="references" className={signal ? 'mt-14 border-t border-edge-subtle pt-8' : 'mt-10 border-t border-edge-subtle pt-7'} aria-labelledby="references-title">
-          {signal
+        <section id="references" className={numbered ? 'mt-14 border-t border-edge-subtle pt-8' : 'mt-10 border-t border-edge-subtle pt-7'} aria-labelledby="references-title">
+          {numbered
             ? <h2 id="references-title" className={`${label} text-ink-3`}>References</h2>
             : <h2 id="references-title" className="text-sm font-medium leading-6 text-ink">References</h2>}
           {note.samples && <p className="mt-3 text-sm leading-[1.85] text-ink-2">{note.samples.attribution}<Citations ids={note.samples.attributionCitations} references={note.references} /></p>}
-          <ol className={`mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-ink-2 ${signal ? 'marker:font-mono marker:text-xs marker:text-ink-3' : ''}`}>
+          <ol className={`mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-ink-2 ${numbered ? 'marker:font-mono marker:text-xs marker:text-ink-3' : ''}`}>
             {note.references.map(reference => (
               <li id={`ref-${reference.id}`} key={reference.id}>
                 <a href={reference.url} target={reference.url.startsWith('https://') ? '_blank' : undefined} rel={reference.url.startsWith('https://') ? 'noopener noreferrer' : undefined} className="text-link inline-flex min-h-9 items-center gap-1.5">
@@ -193,7 +212,7 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
 
       {note.records && note.records.length > 0 && (
         <section id="records" className="mt-8" aria-labelledby="records-title">
-          {signal
+          {numbered
             ? <h2 id="records-title" className={`${label} text-ink-3`}>Experiment records</h2>
             : <h2 id="records-title" className="text-sm font-medium leading-6 text-ink">Experiment records</h2>}
           <ul className="mt-3 space-y-1">
@@ -207,6 +226,7 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
           <Link to={`/projects/${note.projectSlug}`} className="text-link inline-flex min-h-10 items-center gap-1.5 text-sm">Project overview<ArrowRight size={14} aria-hidden="true" /></Link>
         </p>
       )}
+      </div>
     </article>
   );
 }

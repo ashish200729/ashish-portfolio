@@ -1,4 +1,5 @@
 import type { ResearchFigure as Figure, ResearchTableFigure } from '../data/research';
+import StratumFigure from './StratumFigure';
 import ResearchBars from './ResearchBars';
 import ResearchPipeline from './ResearchPipeline';
 import ResearchTimeline from './ResearchTimeline';
@@ -31,5 +32,6 @@ export default function ResearchFigure({ figure }: { figure: Figure }) {
   if (figure.kind === 'bars') return <ResearchBars figure={figure} />;
   if (figure.kind === 'timeline') return <ResearchTimeline figure={figure} />;
   if (figure.kind === 'pipeline') return <ResearchPipeline figure={figure} />;
+  if (figure.interaction) return <StratumFigure figure={figure} />;
   return <ResearchTable figure={figure} />;
 }

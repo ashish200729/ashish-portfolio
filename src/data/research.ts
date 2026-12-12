@@ -1,3 +1,5 @@
+import { stratum } from './stratum';
+
 export interface ResearchReference {
   id: string;
   label: string;
@@ -55,6 +57,7 @@ export interface ResearchPipelineFigure {
 
 export interface ResearchTableFigure {
   kind: 'table';
+  interaction?: 'probes' | 'workloads' | 'engines';
   title: string;
   description: string;
   columns: string[];
@@ -78,8 +81,10 @@ export interface ResearchNote {
   /**
    * `signal`: numbered sections, monospace labels, a blue accent, a stat grid, a sticky contents rail on wide
    * screens, and an animated memory field above the abstract. Applies to that page only.
+   * `atlas`: a wide illustrated cover with numbered sections and the portfolio palette.
    */
-  theme?: 'signal';
+  theme?: 'signal' | 'atlas';
+  cover?: { src: string; alt: string };
   /** Short label above the title in the signal theme, e.g. "Working paper · Agent memory". */
   eyebrow?: string;
   /** Headline numbers shown under the byline in the signal theme. Keep to three. */
@@ -111,7 +116,7 @@ export interface ResearchNote {
 export const RESEARCH_COLLECTION = {
   title: 'Research & writing',
   intro: 'Working papers, experiments, and notes on building AI systems.',
-  description: 'Working papers, experiments, and notes by Ashish Prajapati on AI models and speech.',
+  description: 'Working papers, experiments, and notes by Ashish Prajapati on vector search, agent memory and speech.',
   socialImage: {
     src: '/assets/research/social.png',
     alt: 'Research & writing by Ashish Prajapati: working papers, experiments, and notes on building AI systems.',
@@ -120,6 +125,7 @@ export const RESEARCH_COLLECTION = {
 
 /** Add future papers or articles here. Audio, figures, records, and a project link are optional. */
 export const RESEARCH_NOTES: ResearchNote[] = [
+  stratum,
   {
     slug: 'hitherto-temporal-memory',
     kind: 'working-paper',
@@ -624,6 +630,7 @@ export function validateResearchNotes(notes: ResearchNote[]): void {
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(reference.id) || !reference.label.trim() || !(/^(https:\/\/|\/(?!\/))/.test(reference.url))) throw new Error(`Invalid reference in ${note.slug}: ${reference.id}`);
     }
     for (const record of note.records ?? []) if (!record.label.trim() || !/^\/assets\//.test(record.url)) throw new Error(`Invalid experiment record in ${note.slug}`);
+    if (note.theme === 'atlas' && (!note.cover?.src.startsWith('/assets/') || !note.cover.alt.trim())) throw new Error(`Missing atlas cover for ${note.slug}`);
     if (note.pdfUrl && note.pdfUrl !== `/research/${note.slug}/paper.pdf`) throw new Error(`Invalid paper PDF path in ${note.slug}`);
     if (note.socialImage && (!/^\/assets\//.test(note.socialImage.src) || !note.socialImage.alt.trim())) throw new Error(`Invalid social image in ${note.slug}`);
     if (note.samples && (!note.samples.items.length || note.samples.items.some(sample => !sample.label.trim() || !/^\/assets\//.test(sample.src)) || new Set(note.samples.items.map(sample => sample.label)).size !== note.samples.items.length)) throw new Error(`Invalid audio samples in ${note.slug}`);

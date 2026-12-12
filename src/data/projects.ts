@@ -206,6 +206,26 @@ export const PROJECTS: Project[] = [
     },
   },
   {
+    slug: 'stratum',
+    name: 'Stratum',
+    summary: 'A Rust vector database that estimates when to keep searching.',
+    role: 'Author & engineer',
+    period: 'Dec 2026',
+    year: '2026',
+    status: 'Research',
+    mark: 'stratum',
+    overview:
+      'I built Stratum to find out how much retrieval quality a laptop can afford. Its planner uses the filter and the distribution of nearby vectors to choose between an exact scan and a wider search through the index.',
+    highlights: [
+      '98.66% recall at ten in a held-out 20,000-vector filter study.',
+      '0.786 ms p95 on SIFT1M with a separate 8-bit index on an Apple M4.',
+      'Durable local collections with a write-ahead log and crash recovery.',
+    ],
+    stack: ['Rust', 'IVF', 'SIMD', 'Axum', 'Tokio'],
+    links: [],
+    researchSlug: 'stratum',
+  },
+  {
     slug: 'hitherto',
     name: 'Hitherto',
     summary: 'Temporal memory for coding agents that notices when code stops agreeing with it.',

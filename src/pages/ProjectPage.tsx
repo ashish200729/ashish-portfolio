@@ -23,6 +23,12 @@ export default function ProjectPage({ project }: { project: Project }) {
 
       <p className="mt-6 text-xs leading-5 text-ink-3">{[project.role, project.period, project.status].join(' · ')}</p>
 
+      {research?.cover && (
+        <Link to={`/research/${research.slug}`} className="mt-5 block overflow-hidden rounded-xl" aria-label={`Read ${research.title}`}>
+          <img src={research.cover.src} alt={research.cover.alt} width={2172} height={724} className="w-full" />
+        </Link>
+      )}
+
       {project.video && <ProjectVideo video={project.video} />}
 
       <p className="mt-4 text-sm leading-[1.85] text-ink-2">{project.overview}</p>

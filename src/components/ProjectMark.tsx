@@ -4,6 +4,7 @@ import type { Project } from '../data/projects';
 
 /** Hand-drawn glyphs on a 48-unit grid. They inherit the text color, so they follow the theme. */
 const GLYPHS: Record<string, ReactNode> = {
+  stratum: <path fill="currentColor" stroke="none" d="M2 13 24 3l22 10-22 10zM2 24l7-3.3L24 27.5l15-6.8 7 3.3-22 10zM2 35l7-3.3L24 38.5l15-6.8 7 3.3-22 10z" />,
   mandatepay: <path d="M12 36V12l12 12 12-12v24" />,
   agentui: (
     <g transform="scale(.046875)" strokeWidth="144">

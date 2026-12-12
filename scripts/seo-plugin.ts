@@ -121,7 +121,7 @@ function researchFallback(note: ResearchNote) {
   const stats = note.stats?.length ? `<dl>${note.stats.map(stat => `<dt>${escapeHtml(stat.label)}</dt><dd>${escapeHtml(stat.value)}</dd>`).join('')}</dl>` : '';
   return `<main style="max-width:560px;margin:72px auto;padding:24px;font-family:system-ui;line-height:1.8">
 <p><a href="/research">Research &amp; writing</a>${project}</p>
-<article><h1>${escapeHtml(note.title)}</h1><p>${escapeHtml(note.summary)}</p><p class="citation_author">By ${SITE_NAME}</p><p>${escapeHtml(note.date)} · ${note.kind === 'working-paper' ? 'Independent working paper' : 'Article'}</p>${pdf}${stats}
+<article><h1>${escapeHtml(note.title)}</h1><p>${escapeHtml(note.summary)}</p><p class="citation_author">By ${SITE_NAME}</p><p>${escapeHtml(note.date)} · ${note.kind === 'working-paper' ? 'Independent working paper' : 'Article'}</p>${pdf}${stats}${note.cover ? `<img src="${escapeHtml(note.cover.src)}" alt="${escapeHtml(note.cover.alt)}" style="width:100%;height:auto">` : ''}
 <section id="abstract"><h2>${note.kind === 'working-paper' ? 'Abstract' : 'Overview'}</h2>${paragraphsFallback(note, note.abstract)}</section>
 ${samples}${sections}${references ? `<section id="references"><h2>References</h2>${attribution}<ol>${references}</ol></section>` : ''}${records ? `<section id="records"><h2>Experiment records</h2><ul>${records}</ul></section>` : ''}</article></main>`;
 }
@@ -200,6 +200,16 @@ export default function seo(): Plugin {
       outDir = config.build.outDir;
       root = config.root;
     },
+    // Mirror the clean URLs from vercel.json before Vite falls back to the homepage.
+    configurePreviewServer(server) {
+      const paths = new Set(indexablePages().map(page => page.path).filter(path => path !== '/'));
+      server.middlewares.use((req, _res, next) => {
+        const url = req.url ?? '';
+        const pathname = url.split('?')[0];
+        if (paths.has(pathname)) req.url = pathname + '/index.html' + url.slice(pathname.length);
+        next();
+      });
+    },
     transformIndexHtml(html) {
       let out = html.split(PLACEHOLDER).join(site);
       out = out.replace(/<script type="application\/ld\+json" id="structured-data">[\s\S]*?<\/script>/, jsonLdScript(structuredData(site, HOME_META)));
@@ -223,7 +233,7 @@ export default function seo(): Plugin {
         if (note.socialImage) validateSocialImage(root, note.socialImage.src);
         if (note.projectSlug && !getProject(note.projectSlug)) throw new Error(`Missing project for research note: ${note.slug}`);
         const publicDir = path.resolve(root, 'public');
-        const localLinks = [...(note.samples?.items.map(sample => sample.src) ?? []), ...note.references.map(reference => reference.url), ...(note.records ?? []).map(record => record.url), ...(note.pdfUrl ? [note.pdfUrl] : []), ...(note.socialImage ? [note.socialImage.src] : [])].filter(url => url.startsWith('/assets/') || url === note.pdfUrl);
+        const localLinks = [...(note.cover ? [note.cover.src] : []), ...(note.samples?.items.map(sample => sample.src) ?? []), ...note.references.map(reference => reference.url), ...(note.records ?? []).map(record => record.url), ...(note.pdfUrl ? [note.pdfUrl] : []), ...(note.socialImage ? [note.socialImage.src] : [])].filter(url => url.startsWith('/assets/') || url === note.pdfUrl);
         for (const url of localLinks) {
           const asset = path.resolve(publicDir, url.slice(1));
           if (!asset.startsWith(`${publicDir}${path.sep}`) || !fs.existsSync(asset)) throw new Error(`Missing research asset: ${url}`);
