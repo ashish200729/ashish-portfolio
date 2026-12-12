@@ -25,6 +25,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / 'public'
+SITE = (os.environ.get('SITE_URL', '').strip() or 'https://www.ashishprajapati.site').rstrip('/')
 note = json.loads(subprocess.check_output([
     'node', '--experimental-strip-types', '--input-type=module', '-e',
     'import {stratum} from "./src/data/stratum.ts";console.log(JSON.stringify(stratum))'
@@ -158,7 +159,7 @@ for title,links in [('References',note['references']),('Experiment records',note
         text=item['label']
         href=item['url']
         if href.startswith('/'):
-            href='https://www.ashishprajapati.me'+href
+            href=SITE+href
             text+='   (CSV)'
         else:text=f'[{i}]   '+text
         label(L,y-12,text,10.5,'Geist',ink)
