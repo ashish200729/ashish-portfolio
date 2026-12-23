@@ -10,6 +10,12 @@ export const stratum: ResearchNote = {
   eyebrow: 'Information retrieval',
   title: 'Stratum and the cost of stopping early',
   summary: 'How much of a vector index should a CPU search before it trusts the results? I built Stratum in Rust to measure the trade-off.',
+  result: '98.66% recall@10 on held-out filters, up from 77.62%, with p95 latency nearly halved.',
+  stats: [
+    { value: '98.66%', label: 'Recall@10 on held-out filters, up from 77.62%' },
+    { value: '92.5 µs', label: 'p95 latency at that recall, down from 176.3 µs' },
+    { value: '0.786 ms', label: 'p95 on one million vectors at 97.97% recall' },
+  ],
   date: 'December 2026',
   createdAt: '2026-12-12',
   keywords: ['Stratum', 'vector search', 'filtered retrieval', 'approximate nearest neighbors', 'Rust', 'IVF', 'quantization'],

@@ -1,40 +1,25 @@
-import SiteHeader from './SiteHeader';
-import SpotifyPlayer from './SpotifyPlayer';
-
-const TOOLS = [
-  ['TypeScript', 'https://www.typescriptlang.org/'],
-  ['React', 'https://react.dev/'],
-  ['Next.js', 'https://nextjs.org/'],
-  ['Rust', 'https://www.rust-lang.org/'],
-  ['Python', 'https://www.python.org/'],
-  ['NestJS', 'https://nestjs.com/'],
-  ['PostgreSQL', 'https://www.postgresql.org/'],
-];
+import { HIRE_MAILTO, PROFILE } from '../data/profile';
+import Link from './Link';
+import SocialLinks from './SocialLinks';
 
 export default function HeroSection() {
   return (
-    <>
-      <SiteHeader />
-
-      <section aria-labelledby="intro-title" className="reading-column pt-7 sm:pt-8">
-        <h1 id="intro-title" className="sr-only">Ashish Prajapati — AI engineer, full-stack developer, and AI expert</h1>
-        <div className="space-y-5 text-sm leading-[1.85] text-ink-2">
-          <p>Hi, I'm Ashish, an <mark>AI engineer</mark> and <mark>full-stack developer</mark>. I build AI agents and products end to end, from idea to launch.</p>
-          <p>
-            I work across agent systems, APIs, and user interfaces using{' '}
-            {TOOLS.map(([name, url], index) => (
-              <span key={name}>
-                <a href={url} target="_blank" rel="noopener noreferrer" className="text-link">{name}</a>
-                {index < TOOLS.length - 2 ? ', ' : index === TOOLS.length - 2 ? ', and ' : '.'}
-              </span>
-            ))}
-          </p>
-          <p>Interested in working together? <a href="mailto:ashishp.292007@gmail.com" className="text-link">Email me</a> or <a href="/Ashish_Prajapati_Resume.pdf" target="_blank" rel="noopener noreferrer" className="text-link">view my résumé</a>.</p>
-        </div>
-        <div className="mt-6 border-t border-edge-subtle pt-3">
-          <SpotifyPlayer />
-        </div>
-      </section>
-    </>
+    <section aria-labelledby="intro-title" className="reading-column enter pt-9 sm:pt-11">
+      <h1 id="intro-title" className="text-balance text-xl font-medium leading-[1.4] tracking-[-0.025em] sm:text-[22px]">
+        Hi, I’m Ashish. I build AI agents and the infrastructure they run on.
+      </h1>
+      <div className="mt-5 space-y-4 text-pretty text-[15px] [&_a]:py-1 leading-[1.8] text-ink-2">
+        <p>
+          I’m an <mark>AI engineer</mark> and <mark>full-stack developer</mark> in Ahmedabad, India. At <a href="https://www.hooman.digital/" target="_blank" rel="noopener noreferrer" className="text-link">Hooman Digital<span className="sr-only"> (opens in a new tab)</span></a> I work on Lori, a desktop workspace for running coding agents.
+        </p>
+        <p>
+          On my own, I made <Link to="/projects/orbit-editor" className="text-link">Orbit Editor</Link>, an open-source AI code editor with 2,000+ downloads, <Link to="/projects/musterbot" className="text-link">MusterBot</Link>, a desktop app that runs a team of agents, and <Link to="/projects/ventmark" className="text-link">Ventmark</Link>, a directory of 130+ startups.
+        </p>
+        <p>
+          I’m looking for a full-time founding or early engineering role. <a href={HIRE_MAILTO} className="text-link">Email me</a> or read <a href={PROFILE.resume} target="_blank" rel="noopener noreferrer" className="text-link">my résumé<span className="sr-only"> (PDF, opens in a new tab)</span></a>.
+        </p>
+      </div>
+      <SocialLinks className="mt-4" />
+    </section>
   );
 }

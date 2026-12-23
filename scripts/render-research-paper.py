@@ -39,7 +39,7 @@ def register_fonts() -> tuple[str, str]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument('--output', required=True, type=Path)
-    parser.add_argument('--site', default='https://www.ashishprajapati.me')
+    parser.add_argument('--site', default='https://www.ashishprajapati.site')
     args = parser.parse_args()
     note = json.load(sys.stdin)
     regular, bold = register_fonts()

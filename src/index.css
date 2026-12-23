@@ -21,6 +21,7 @@
 @layer base {
   :root {
     color-scheme: light;
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
     --canvas: 255 255 255;
     --canvas-raised: 243 243 243;
     --edge: 222 222 214;
@@ -32,19 +33,6 @@
     --accent-bg: 237 240 233;
     --highlight: 248 185 157;
     --highlight-ink: 53 37 30;
-    --signal-panel: 10 27 94;
-  }
-
-  /* A page-scoped variant for papers with `theme: 'signal'`: one strong blue and a deep navy figure panel. */
-  .paper-signal {
-    --accent: 22 82 240;
-    --accent-bg: 236 241 255;
-  }
-
-  .dark .paper-signal {
-    --accent: 128 166 255;
-    --accent-bg: 27 37 72;
-    --signal-panel: 8 19 64;
   }
 
   .dark {
@@ -70,10 +58,10 @@
     font-family: 'Geist', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
+  mark { background: rgb(var(--highlight)); color: rgb(var(--highlight-ink)); padding: 0.1em 0.3em; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   ::selection { background: rgb(var(--highlight)); color: rgb(var(--highlight-ink)); }
   :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 4px; }
   #main:focus { outline: none; }
-  mark { background: rgb(var(--highlight)); color: rgb(var(--highlight-ink)); border-radius: 4px; padding: 2px 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   button, a, summary { -webkit-tap-highlight-color: transparent; }
   button { touch-action: manipulation; }
   * { scrollbar-width: thin; scrollbar-color: rgb(var(--edge)) rgb(var(--canvas)); }
@@ -82,15 +70,23 @@
 @layer components {
   .reading-column { @apply mx-auto w-full max-w-[624px] px-6 sm:px-8; }
   .showcase-column { @apply mx-auto w-full max-w-[1064px] px-6 sm:px-8; }
-  .section-title { @apply mb-5 text-xs font-medium text-ink-2; }
+  .section-title { @apply text-xs font-medium leading-6 text-ink-2; }
   .text-link { @apply text-ink underline decoration-edge underline-offset-4 transition-colors hover:decoration-ink; }
+  /* Inline padding makes these easier to tap without moving the text. */
+  .quiet-link { @apply py-1 underline decoration-transparent underline-offset-4 transition-colors hover:decoration-ink-3; }
   .icon-button { @apply inline-flex size-9 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors hover:bg-canvas-raised hover:text-ink disabled:cursor-default disabled:opacity-40; }
+  /* Copy becomes check: one icon softens out while the other sharpens in. */
+  .swap { @apply absolute inset-0; transition: opacity 180ms, transform 180ms var(--ease-out), filter 180ms; }
+  .swap-out { opacity: 0; transform: scale(0.8); filter: blur(2px); }
+  .tile-image { transition: transform 600ms var(--ease-out); }
+  .github-placeholder { @apply rounded-lg bg-canvas-raised; aspect-ratio: 5.6; }
   .skip-link { @apply fixed left-4 top-4 z-50 -translate-y-24 rounded-lg bg-canvas px-4 py-3 text-sm text-ink shadow-md focus:translate-y-0; }
   .signal-flow { stroke-dasharray: 3 5; }
   @media (prefers-reduced-motion: no-preference) {
     .signal-flow { animation: signal-flow 0.9s linear infinite; }
     .signal-stage { animation: signal-stage 3.6s ease-in-out infinite; }
   }
+  .github-calendar > *, .github-calendar .react-activity-calendar__scroll-container { width: 100% !important; max-width: none !important; }
   .github-calendar .react-activity-calendar__scroll-container { overflow: visible !important; }
   .github-calendar .react-activity-calendar__scroll-container > svg { width: 100%; height: auto; display: block; }
 }
@@ -102,10 +98,19 @@
   30%, 100% { border-color: rgb(var(--edge)); box-shadow: 0 0 0 3px rgb(var(--accent) / 0); }
 }
 
-@media (max-width: 380px) {
-  header nav { gap: 0; }
-  header .icon-button { width: 30px; height: 36px; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .group:hover .tile-image { transform: scale(1.02); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter { animation: enter 600ms var(--ease-out) backwards; }
+}
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; }
+::view-transition-group(project-media) { animation-duration: 520ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+::view-transition-image-pair(project-media) { overflow: clip; border-radius: 16px; }
+::view-transition-old(project-media), ::view-transition-new(project-media) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

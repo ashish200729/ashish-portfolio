@@ -1,12 +1,15 @@
 // oneko.js - A cat that follows your cursor (with drag & drop!)
 // Optimized for smooth 60 FPS animation
 (function () {
+  // Without a cursor to chase, the cat would only sit on the content.
+  if (window.matchMedia('(hover: none)').matches) return;
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const nekoEl = document.createElement("div");
   let nekoPosX = 32;
-  let nekoPosY = 32;
-  let mousePosX = 0;
-  let mousePosY = 0;
+  // The bottom corner, clear of the header, waiting for the cursor to move.
+  let nekoPosY = window.innerHeight - 32;
+  let mousePosX = nekoPosX;
+  let mousePosY = nekoPosY;
   let frameCount = 0;
   let idleTime = 0;
   let idleAnimation = null;

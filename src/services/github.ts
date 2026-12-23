@@ -10,21 +10,7 @@ interface GitHubContribution {
 interface GitHubStats {
   totalContributions: number;
   contributions: GitHubContribution[];
-  followers: number;
-  following: number;
-  publicRepos: number;
-  totalStars: number;
   contributionSource: 'contributions' | 'events' | 'unavailable';
-}
-
-interface GitHubUserResponse {
-  followers?: number;
-  following?: number;
-  public_repos?: number;
-}
-
-interface GitHubRepoResponse {
-  stargazers_count?: number;
 }
 
 interface GitHubContributionResponse {
@@ -38,30 +24,21 @@ interface GitHubEventResponse {
   created_at?: string;
 }
 
-// Fetch user basic info
-export async function fetchGitHubUser(): Promise<GitHubUserResponse> {
-  const response = await fetch(`${GITHUB_API_BASE}/users/${GITHUB_USERNAME}`, { signal: AbortSignal.timeout(10000) });
-  if (!response.ok) throw new Error('Failed to fetch GitHub user');
-  return response.json();
-}
-
-// Fetch user repositories
-export async function fetchGitHubRepos(): Promise<GitHubRepoResponse[]> {
-  const response = await fetch(`${GITHUB_API_BASE}/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`, { signal: AbortSignal.timeout(10000) });
-  if (!response.ok) throw new Error('Failed to fetch GitHub repos');
-  return response.json();
+/** The contributions service refuses the odd request, so try once more before falling back. */
+async function requestContributions(): Promise<Response> {
+  const request = () => fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`, { signal: AbortSignal.timeout(10000) });
+  const first = await request().catch(() => null);
+  if (first?.ok) return first;
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  const second = await request();
+  if (!second.ok) throw new Error('Failed to fetch contributions');
+  return second;
 }
 
 // Fetch contribution data from GitHub scraping service (ghchart alternative)
-export async function fetchGitHubContributions(): Promise<{ contributions: GitHubContribution[]; source: GitHubStats['contributionSource'] }> {
+async function fetchGitHubContributions(): Promise<{ contributions: GitHubContribution[]; source: GitHubStats['contributionSource'] }> {
   try {
-    // Try to use GitHub's contribution API through a proxy service
-    const response = await fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USERNAME}?y=last`, { signal: AbortSignal.timeout(10000) });
-
-    if (!response.ok) {
-      throw new Error('Failed to fetch contributions');
-    }
-
+    const response = await requestContributions();
     const data = await response.json() as GitHubContributionResponse;
     const contributions: GitHubContribution[] = [];
 
@@ -143,26 +120,7 @@ function generateContributionsFromEvents(events: GitHubEventResponse[]): GitHubC
   return contributions;
 }
 
-// Fetch all GitHub stats
 export async function fetchGitHubStats(): Promise<GitHubStats> {
-  const [userResult, reposResult, contributionResult] = await Promise.allSettled([
-    fetchGitHubUser(),
-    fetchGitHubRepos(),
-    fetchGitHubContributions()
-  ]);
-  const user = userResult.status === 'fulfilled' && userResult.value ? userResult.value : {};
-  const repos = reposResult.status === 'fulfilled' && Array.isArray(reposResult.value) ? reposResult.value : [];
-  const { contributions, source } = contributionResult.status === 'fulfilled' ? contributionResult.value : { contributions: [], source: 'unavailable' as const };
-  const totalStars = repos.reduce((sum, repo) => sum + (repo?.stargazers_count || 0), 0);
-  const totalContributions = contributions.reduce((sum, day) => sum + day.count, 0);
-
-  return {
-    totalContributions,
-    contributions,
-    followers: user.followers || 0,
-    following: user.following || 0,
-    publicRepos: user.public_repos || 0,
-    totalStars,
-    contributionSource: source,
-  };
+  const { contributions, source } = await fetchGitHubContributions();
+  return { contributions, contributionSource: source, totalContributions: contributions.reduce((sum, day) => sum + day.count, 0) };
 }

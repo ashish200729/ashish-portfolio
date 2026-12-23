@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { ThemeContext, type Theme } from './theme';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -16,7 +16,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         return 'light';
     });
 
-    useEffect(() => {
+    // A layout effect, so the class changes in the same frame as the render.
+    useLayoutEffect(() => {
         const root = window.document.documentElement;
         if (theme === 'dark') {
             root.classList.add('dark');

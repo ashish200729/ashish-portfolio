@@ -1,16 +1,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { EXPERIENCE } from '../src/data/experience';
-import { PROJECTS, getProject, type Project } from '../src/data/projects';
+import { EDUCATION, EXPERIENCE } from '../src/data/experience';
+import { PROFILE } from '../src/data/profile';
+import { EARLIER_PROJECTS, FLAGSHIP_PROJECTS, PROJECTS, SELECTED_PROJECTS, getProject, type Project } from '../src/data/projects';
 import { RESEARCH_COLLECTION, RESEARCH_NOTES, getResearchNote, listResearchNotes, validateResearchNotes, type ResearchFigure, type ResearchNote, type ResearchParagraph, type ResearchTimelineFigure } from '../src/data/research';
 import {
-  HOME_META, NOT_FOUND_META, OG_IMAGE_PATH, PROJECTS_META, RESEARCH_META, SITE_NAME, indexablePages, projectMeta, researchMeta, researchStructuredData, structuredData,
+  HOME_META, NOT_FOUND_META, OG_IMAGE_ALT, OG_IMAGE_PATH, PROJECTS_META, RESEARCH_META, SITE_NAME, indexablePages, projectMeta, researchMeta, researchStructuredData, structuredData,
   type PageMeta,
 } from '../src/data/seo';
 
 const PLACEHOLDER = '__SITE_URL__';
-const DEFAULT_SITE = 'https://www.ashishprajapati.me';
+const DEFAULT_SITE = 'https://www.ashishprajapati.site';
 
 /** SITE_URL wins, then Vercel's production domain, then the known deployment. */
 function resolveSite() {
@@ -44,11 +45,11 @@ function renderPage(template: string, site: string, page: PageMeta, fallbackHtml
   html = setMeta(html, 'property', 'og:type', page.ogType ?? 'website');
   html = setMeta(html, 'property', 'og:url', url);
   html = setMeta(html, 'property', 'og:image', new URL(page.imagePath ?? OG_IMAGE_PATH, site).href);
-  html = setMeta(html, 'property', 'og:image:alt', page.imageAlt ?? 'Ashish Prajapati, AI engineer and full-stack developer');
+  html = setMeta(html, 'property', 'og:image:alt', page.imageAlt ?? OG_IMAGE_ALT);
   html = setMeta(html, 'name', 'twitter:title', page.title);
   html = setMeta(html, 'name', 'twitter:description', page.description);
   html = setMeta(html, 'name', 'twitter:image', new URL(page.imagePath ?? OG_IMAGE_PATH, site).href);
-  html = setMeta(html, 'name', 'twitter:image:alt', page.imageAlt ?? 'Ashish Prajapati, AI engineer and full-stack developer');
+  html = setMeta(html, 'name', 'twitter:image:alt', page.imageAlt ?? OG_IMAGE_ALT);
   html = html.replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${url}$2`);
   html = html.replace(/<script type="application\/ld\+json" id="structured-data">[\s\S]*?<\/script>/, jsonLd ? jsonLdScript(jsonLd) : '');
   html = html.replace(/<noscript id="seo-fallback">[\s\S]*?<\/noscript>/, `<noscript id="seo-fallback">${fallbackHtml}</noscript>`);
@@ -62,12 +63,17 @@ function projectFallback(slug: string) {
   const research = note ? `<li><a href="/research/${escapeHtml(note.slug)}">${note.kind === 'working-paper' ? 'Read the working paper' : 'Read the article'}</a></li>` : '';
   const links = research + project.links.map(link => `<li><a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a></li>`).join('');
   const video = project.video ? `<figure><video controls preload="none" poster="${escapeHtml(project.video.poster)}" width="${project.video.width}" height="${project.video.height}" style="width:100%;height:auto" aria-label="${escapeHtml(project.video.title)}" src="${escapeHtml(project.video.src)}"><a href="${escapeHtml(project.video.src)}">Download the ${escapeHtml(project.video.title)} (MP4)</a></video><figcaption>${escapeHtml(project.video.description)}</figcaption></figure>` : '';
+  const metrics = project.metrics?.length ? `<dl>${project.metrics.map(metric => `<dt>${escapeHtml(metric.label)}</dt><dd>${escapeHtml(metric.value)}</dd>`).join('')}</dl>` : '';
+  const shot = project.shot ? `<figure><img src="${escapeHtml(project.shot.src)}" alt="${escapeHtml(project.shot.alt)}" width="${project.shot.width}" height="${project.shot.height}" style="width:100%;height:auto"><figcaption>${escapeHtml(project.shot.caption)}</figcaption></figure>` : '';
+  const parts = project.parts?.length ? `<h2>How it fits together</h2><ol>${project.parts.map(part => `<li>${part.url ? `<a href="${escapeHtml(part.url)}">${escapeHtml(part.name)}</a>` : escapeHtml(part.name)}${part.note ? ` (${escapeHtml(part.note)})` : ''}: ${escapeHtml(part.detail)}</li>`).join('')}</ol>` : '';
+  const decisions = project.decisions?.length ? `<h2>Engineering decisions</h2><dl>${project.decisions.map(decision => `<dt>${escapeHtml(decision.title)}</dt><dd>${escapeHtml(decision.text)}</dd>`).join('')}</dl>` : '';
   return `<main style="max-width:560px;margin:72px auto;padding:24px;font-family:system-ui;line-height:1.8">
 <p><a href="/projects">All projects</a> · <a href="/">${SITE_NAME}</a></p>
 <h1>${escapeHtml(project.name)}</h1><p>${escapeHtml(project.summary)}</p>
-<p>${escapeHtml(project.role)} · ${escapeHtml(project.period)} · ${escapeHtml(project.status)}</p>${video}
-<p>${escapeHtml(project.overview)}</p>${project.highlights.length ? `<ul>${project.highlights.map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}
-<p>${escapeHtml(project.stack.join(' · '))}</p>${links ? `<ul>${links}</ul>` : ''}</main>`;
+<p>${escapeHtml(project.role)} · ${escapeHtml(project.period)} · ${escapeHtml(project.status)}</p>${links ? `<ul>${links}</ul>` : ''}${metrics}${shot}${video}
+<p>${escapeHtml(project.overview)}</p>
+<h2>What I built</h2><p>${escapeHtml(project.built)}</p>${project.foundation ? `<h2>What it builds on</h2><p>${escapeHtml(project.foundation)}</p>` : ''}${parts}${decisions}${project.limits ? `<h2>Limits and status</h2><p>${escapeHtml(project.limits)}</p>` : ''}
+<p>${escapeHtml(project.stack.join(' · '))}</p></main>`;
 }
 
 function citationFallback(note: ResearchNote, ids: string[] = []) {
@@ -136,30 +142,31 @@ function scholarMetadata(note: ResearchNote, site: string) {
 
 function researchIndexFallback() {
   const notes = listResearchNotes();
-  const items = notes.map(note => `<li><a href="/research/${escapeHtml(note.slug)}">${escapeHtml(note.title)}</a><p>${escapeHtml(note.summary)}</p><p>${note.kind === 'working-paper' ? 'Working paper' : 'Article'} · ${escapeHtml(note.date)}</p></li>`).join('');
+  const items = notes.map(note => `<li><a href="/research/${escapeHtml(note.slug)}">${escapeHtml(note.title)}</a><p>${escapeHtml(note.result)}</p><p>${escapeHtml(note.summary)}</p><p>${note.kind === 'working-paper' ? 'Working paper' : 'Article'} · ${escapeHtml(note.date)}</p></li>`).join('');
   return `<main style="max-width:560px;margin:72px auto;padding:24px;font-family:system-ui;line-height:1.8"><p><a href="/">Home</a></p><h1>${escapeHtml(RESEARCH_COLLECTION.title)}</h1><p>${escapeHtml(RESEARCH_COLLECTION.intro)}</p>${items ? `<ul>${items}</ul>` : '<p>No writing has been published here yet.</p>'}</main>`;
 }
 
+const projectItems = (projects: Project[]) => projects.map(project => `<li><a href="/projects/${project.slug}">${escapeHtml(project.name)}</a>: ${escapeHtml(project.summary)}${project.result ? ` ${escapeHtml(project.result)}` : ''}</li>`).join('');
+
 function projectsFallback() {
-  const items = PROJECTS.map(project => `<li><a href="/projects/${project.slug}">${escapeHtml(project.name)}</a>: ${escapeHtml(project.summary)}</li>`).join('');
   return `<main style="max-width:560px;margin:72px auto;padding:24px;font-family:system-ui;line-height:1.8">
-<p><a href="/">${SITE_NAME}</a></p><h1>Projects by ${SITE_NAME}</h1><ul>${items}</ul></main>`;
+<p><a href="/">${SITE_NAME}</a></p><h1>Projects by ${SITE_NAME}</h1><h2>Main projects</h2><ul>${projectItems(FLAGSHIP_PROJECTS)}</ul><h2>Other selected work</h2><ul>${projectItems(SELECTED_PROJECTS)}</ul><h2>Earlier and retired</h2><ul>${projectItems(EARLIER_PROJECTS)}</ul></main>`;
 }
 
 export function homeFallback() {
-  const items = PROJECTS.filter(project => project.featured).map(project => `<li><a href="/projects/${project.slug}">${escapeHtml(project.name)}</a>: ${escapeHtml(project.summary)}</li>`).join('');
   const experience = EXPERIENCE.map(item => {
-    const company = item.confidential ? 'Company name withheld' : item.company;
-    const label = `${company} — ${item.role} · ${item.period}`;
-    const destination = item.confidential ? undefined : item.to ?? item.website;
-    return `<li>${destination ? `<a href="${escapeHtml(destination)}">${escapeHtml(label)}</a>` : escapeHtml(label)}</li>`;
+    const label = `${item.company} — ${item.role} · ${item.period}`;
+    const destination = item.to ?? item.website;
+    return `<li>${destination ? `<a href="${escapeHtml(destination)}">${escapeHtml(label)}</a>` : escapeHtml(label)}${item.summary ? `<br>${escapeHtml(item.summary)}` : ''}</li>`;
   }).join('');
-  const notes = listResearchNotes().slice(0, 3).map(note => `<li><a href="/research/${escapeHtml(note.slug)}">${escapeHtml(note.title)}</a> · ${escapeHtml(note.date)}</li>`).join('');
+  const education = EDUCATION.map(item => `<li>${escapeHtml([item.title, item.detail, item.period].filter(Boolean).join(' · '))}</li>`).join('');
+  const notes = listResearchNotes().slice(0, 3).map(note => `<li><a href="/research/${escapeHtml(note.slug)}">${escapeHtml(note.title)}</a> · ${escapeHtml(note.date)}<br>${escapeHtml(note.result)}</li>`).join('');
   const research = notes ? `<section><h2>${escapeHtml(RESEARCH_COLLECTION.title)}</h2><ul>${notes}</ul><p><a href="/research">All writing</a></p></section>` : '';
   return `<main style="max-width:560px;margin:72px auto;padding:24px;font-family:system-ui;line-height:1.8">
-<h1>${SITE_NAME} — AI engineer &amp; full-stack developer</h1>
-<p>${escapeHtml(HOME_META.description)}</p><section><h2>Highlights</h2><ul>${items}</ul><h2>Experience</h2><ul>${experience}</ul></section>${research}
-<p><a href="/projects">All projects</a> · <a href="/research">Research &amp; writing</a> · <a href="/Ashish_Prajapati_Resume.pdf">Résumé</a> · <a href="mailto:ashishp.292007@gmail.com">Get in touch</a></p></main>`;
+<p>${SITE_NAME}</p><h1>${escapeHtml(PROFILE.headline)}</h1>
+<p>${escapeHtml(HOME_META.description)}</p><p>${escapeHtml(PROFILE.availability)}. ${escapeHtml(PROFILE.location)}. ${escapeHtml(PROFILE.studying)}.</p>
+<section><h2>Selected work</h2><ul>${projectItems(FLAGSHIP_PROJECTS)}</ul><h2>Experience</h2><ul>${experience}</ul><h2>Education</h2><ul>${education}</ul></section>${research}
+<p><a href="/projects">All projects</a> · <a href="/research">Research &amp; writing</a> · <a href="${PROFILE.resume}">Résumé</a> · <a href="mailto:${PROFILE.email}">${PROFILE.email}</a></p></main>`;
 }
 
 function validateSocialImage(root: string, url: string, label = 'Research') {
@@ -224,7 +231,10 @@ export default function seo(): Plugin {
       if (!fs.existsSync(indexPath)) return; // dev server or a build that emitted no HTML
       validateResearchNotes(RESEARCH_NOTES);
       validateSocialImage(root, RESEARCH_COLLECTION.socialImage.src);
+      if (FLAGSHIP_PROJECTS.length !== 3 || FLAGSHIP_PROJECTS.some(project => !project.result || !project.cover || !project.stat)) throw new Error('Keep exactly three flagship projects, each with a result, a cover, and a stat.');
+      if (!fs.existsSync(path.join(root, 'public', PROFILE.resume))) throw new Error(`Missing résumé: ${PROFILE.resume}`);
       for (const project of PROJECTS) {
+        for (const image of [project.shot, project.cover]) if (image && !fs.existsSync(path.join(root, 'public', image.src))) throw new Error(`Missing product image for ${project.slug}: ${image.src}`);
         if (project.researchSlug && !getResearchNote(project.researchSlug)) throw new Error(`Missing research note for project: ${project.slug}`);
         if (project.socialImage) validateSocialImage(root, project.socialImage.src, 'Project');
         validateProjectVideo(root, project);

@@ -1,33 +1,30 @@
+import { PROFILE } from './profile';
 import { PROJECTS, type Project } from './projects';
 import { RESEARCH_COLLECTION, RESEARCH_NOTES, getResearchNote, listResearchNotes, type ResearchNote } from './research';
 
 /** Pure data and builders shared by the app (runtime titles) and the build (static HTML, sitemap, JSON-LD). */
 
-export const SITE_NAME = 'Ashish Prajapati';
-export const SITE_TITLE = 'Ashish Prajapati | AI Engineer & Full-Stack Developer';
+export const SITE_NAME = PROFILE.name;
+export const SITE_TITLE = 'Ashish Prajapati | AI Agents & Developer Tools Engineer';
 export const SITE_DESCRIPTION =
-  'Ashish Prajapati is an AI engineer and full-stack developer, founder of Orbit Editor and Milkey AI. He builds AI agents, developer tools, and production-ready web apps.';
+  'Ashish Prajapati builds AI agents and the infrastructure they run on: Orbit Editor, an open-source AI code editor with 2,000+ downloads, MusterBot, a desktop app for a team of agents, and Ventmark, a startup directory.';
+export const OG_IMAGE_ALT = 'Ashish Prajapati. I build AI agents and the infrastructure they run on.';
 export const OG_IMAGE_PATH = '/og-image.png';
 
-export const PROFILE_LINKS = [
-  'https://github.com/ashish200729',
-  'https://www.linkedin.com/in/ashish-prajapati-95a77036a/',
-  'https://x.com/Ashishx29',
-];
+export const PROFILE_LINKS = [PROFILE.github, PROFILE.linkedin, PROFILE.x];
 
 const KNOWS_ABOUT = [
-  'AI engineering',
-  'Large language models',
   'AI agents',
+  'Developer tools',
+  'Agent infrastructure',
   'Model Context Protocol',
-  'Full-stack development',
+  'Vector search',
+  'Large language models',
   'TypeScript',
-  'React',
-  'Next.js',
   'Rust',
   'Go',
   'Python',
-  'NestJS',
+  'React',
   'PostgreSQL',
 ];
 
@@ -47,7 +44,7 @@ export const HOME_META: PageMeta = { title: SITE_TITLE, description: SITE_DESCRI
 
 export const PROJECTS_META: PageMeta = {
   title: 'Projects | Ashish Prajapati',
-  description: 'Orbit Editor, Milkey AI, Ventmark, and more: AI agents, developer tools, and full-stack products built by Ashish Prajapati.',
+  description: 'Orbit Editor, MusterBot, Stratum, and Ventmark: AI agents, developer tools, and infrastructure built by Ashish Prajapati, with the engineering decisions behind them.',
   path: '/projects',
 };
 
@@ -122,7 +119,9 @@ export function structuredData(site: string, page: PageMeta, project?: Project):
           alternateName: ['Ashish Prajapati AI Engineer', 'ashish200729', 'Ashishx29'],
           url: `${site}/`,
           image: `${site}/image.jpg`,
-          jobTitle: 'AI Engineer & Full-Stack Developer',
+          jobTitle: PROFILE.jobTitle,
+          email: `mailto:${PROFILE.email}`,
+          address: { '@type': 'PostalAddress', addressLocality: 'Ahmedabad', addressRegion: 'Gujarat', addressCountry: 'IN' },
           description: SITE_DESCRIPTION,
           knowsAbout: KNOWS_ABOUT,
           sameAs: PROFILE_LINKS,
@@ -160,7 +159,7 @@ export function structuredData(site: string, page: PageMeta, project?: Project):
       abstract: project.overview,
       keywords: project.stack.join(', '),
       creator: { '@id': personId },
-      sameAs: project.links.map(link => link.url).filter(link => !link.endsWith('ashish200729')),
+      sameAs: project.links.map(link => link.url),
       ...(project.socialImage ? { image: new URL(project.socialImage.src, site).href } : {}),
       ...(project.video ? { video: { '@id': `${url}#video` } } : {}),
     });
