@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AppWindow, AudioLines, Cloud, Compass, Gauge, GitBranch, ScanLine, Server, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
+import { AudioLines, GitBranch, Server, ShieldCheck, Users, type LucideIcon } from 'lucide-react';
 import type { Project } from '../data/projects';
 
 /** Hand-drawn glyphs on a 48-unit grid. They inherit the text color, so they follow the theme. */
@@ -14,14 +14,6 @@ const GLYPHS: Record<string, ReactNode> = {
     </g>
   ),
   'computer-mcp': <path d="M14 8v28l7-6.5L26 40l5-2.5L26 27h9.5z" />,
-  // Two bars on a time axis: an earlier value that ended, and the one that replaced it.
-  hitherto: (
-    <>
-      <path d="M8 13h15" strokeWidth="7" strokeOpacity=".35" />
-      <path d="M25 27h15" strokeWidth="7" />
-      <path d="M8 40h32" strokeOpacity=".4" />
-    </>
-  ),
   // MusterBot's own pixel robot (apps/site/public/favicon.svg) in its brand colors, on its 12-unit grid.
   musterbot: (
     <g transform="translate(1 1) scale(3.8333)" stroke="none" shapeRendering="crispEdges">
@@ -45,14 +37,8 @@ const GLYPHS: Record<string, ReactNode> = {
 };
 
 const ICONS: Record<string, LucideIcon> = {
-  runner: Server,
-  cloud: Cloud,
-  bench: Gauge,
-  openrunable: AppWindow,
   voice: AudioLines,
   shield: ShieldCheck,
-  capture: ScanLine,
-  browser: Compass,
   syncspace: Users,
   git: GitBranch,
 };

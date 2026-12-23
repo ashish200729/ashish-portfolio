@@ -52,7 +52,7 @@ def main() -> None:
     font_path = 'public/fonts/geist-latin.woff2'
     meta = ImageFont.truetype(font_path, 21)
     summary = note['intro'] if args.collection else note['summary']
-    byline = 'Ashish Prajapati  ·  AI engineer & full-stack developer' if args.collection else f"Ashish Prajapati  ·  {'Independent working paper' if note['kind'] == 'working-paper' else 'Article'}  ·  {note['date']}"
+    byline = 'Ashish Prajapati  ·  AI agents & developer tools' if args.collection else f"Ashish Prajapati  ·  {'Independent working paper' if note['kind'] == 'working-paper' else 'Article'}  ·  {note['date']}"
     body = ImageFont.truetype(font_path, 25)
     summary_lines = wrap(draw, summary, body, 1030)
     if len(summary_lines) > 2 or draw.textlength(byline, font=meta) > 1030:
@@ -89,7 +89,7 @@ def main() -> None:
         draw.text((82, 572), f"{sample['label']} sample · normalized waveform", font=meta, fill='#62655e')
     else:
         draw.text((82, 438), 'Working papers  ·  Experiments  ·  Notes', font=body, fill='#48634b')
-        draw.text((82, 572), 'ashishprajapati.me', font=meta, fill='#62655e')
+        draw.text((82, 572), 'ashishprajapati.site', font=meta, fill='#62655e')
     args.output.parent.mkdir(parents=True, exist_ok=True)
     image.save(args.output, format='PNG', optimize=True)
     print(f'Rendered {args.output}', file=sys.stderr)

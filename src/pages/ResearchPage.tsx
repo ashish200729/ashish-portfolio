@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Download } from 'lucide-react';
 import Link from '../components/Link';
-import MemoryField from '../components/MemoryField';
+import Metrics from '../components/Metrics';
 import ResearchComparison from '../components/ResearchComparison';
 import ResearchFigure from '../components/ResearchFigure';
 import type { ResearchNote, ResearchParagraph, ResearchReference } from '../data/research';
@@ -51,7 +51,6 @@ function useActiveSection(ids: string[]) {
 export default function ResearchPage({ note }: { note: ResearchNote }) {
   const samples = useRef<HTMLUListElement>(null);
   const atlas = note.theme === 'atlas';
-  const numbered = note.theme === 'signal' || atlas;
   const abstractLabel = note.kind === 'working-paper' ? 'Abstract' : 'Overview';
   const contents = [
     { id: 'abstract', title: abstractLabel },
@@ -60,13 +59,13 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
     ...(note.references.length > 0 ? [{ id: 'references', title: 'References' }] : []),
     ...(atlas && note.records?.length ? [{ id: 'records', title: 'Experiment records' }] : []),
   ];
-  const active = useActiveSection(numbered ? contents.map(item => item.id) : []);
+  const active = useActiveSection(atlas ? contents.map(item => item.id) : []);
   const pauseOtherSamples = (event: SyntheticEvent<HTMLAudioElement>) => {
     const current = event.currentTarget;
     samples.current?.querySelectorAll('audio').forEach(audio => { if (audio !== current) audio.pause(); });
   };
 
-  const sectionHeading = (id: string, title: string, number?: number) => numbered ? (
+  const sectionHeading = (id: string, title: string, number?: number) => atlas ? (
     <h2 id={`${id}-title`} className="mb-4">
       {number !== undefined && <span className={`${label} block text-ink-3`}>{String(number).padStart(2, '0')}</span>}
       <span className="mt-1 block text-lg font-normal leading-7 tracking-[-0.02em] text-ink">{title}</span>
@@ -76,9 +75,9 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
   );
 
   return (
-    <article className={`reading-column pt-10 sm:pt-12 ${atlas ? 'paper-atlas' : note.theme === 'signal' ? 'paper-signal relative' : ''}`}>
-      <Link to="/research" className={numbered ? `${label} inline-flex min-h-10 items-center gap-1.5 text-ink-2 transition-colors hover:text-ink` : 'text-link inline-flex min-h-10 items-center gap-1.5 text-xs no-underline'}>
-        <ArrowLeft size={13} aria-hidden="true" />{numbered ? 'Research' : 'Research & writing'}
+    <article className={`reading-column pt-10 sm:pt-12 ${atlas ? 'paper-atlas' : ''}`}>
+      <Link to="/research" className={atlas ? `${label} inline-flex min-h-10 items-center gap-1.5 text-ink-2 transition-colors hover:text-ink` : 'text-link inline-flex min-h-10 items-center gap-1.5 text-xs no-underline'}>
+        <ArrowLeft size={13} aria-hidden="true" />{atlas ? 'Research' : 'Research & writing'}
       </Link>
 
       {atlas && note.cover ? (
@@ -97,26 +96,6 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
             <img src={note.cover.src} alt={note.cover.alt} width={2172} height={724} className="aspect-[2/1] w-full object-cover sm:aspect-[3/1]" />
           </div>
         </header>
-      ) : note.theme === 'signal' ? (
-        <header className="mt-6">
-          {note.eyebrow && <p className={`${label} text-ink-3`}>{note.eyebrow}</p>}
-          <h1 className="mt-3 text-balance text-[26px] font-normal leading-[1.2] tracking-[-0.025em] text-ink sm:text-[32px]">{note.title}</h1>
-          <p className="mt-4 text-[15px] leading-[1.75] text-ink-2">{note.summary}</p>
-          <p className="citation_author mt-5 text-sm font-medium leading-6 text-ink">By Ashish Prajapati</p>
-          <p className="mt-1 text-xs leading-5 text-ink-3">{note.date} · {note.kind === 'working-paper' ? 'Independent working paper' : 'Article'}</p>
-          {note.pdfUrl && <a href={note.pdfUrl} download className="text-link mt-3 inline-flex min-h-10 items-center text-xs">Download the paper (PDF)</a>}
-          {note.stats && note.stats.length > 0 && (
-            <dl className="mt-7 grid border border-edge" style={{ gridTemplateColumns: `repeat(${note.stats.length}, minmax(0, 1fr))` }}>
-              {note.stats.map((stat, index) => (
-                <div key={stat.label} className={`flex flex-col-reverse justify-end gap-1 px-3 py-3.5 sm:px-4 sm:py-4 ${index ? 'border-l border-edge' : ''}`}>
-                  <dt className="text-[11px] leading-4 text-ink-2 sm:text-xs">{stat.label}</dt>
-                  <dd className="text-[22px] font-medium leading-7 tracking-[-0.02em] text-accent tabular-nums sm:text-[26px] sm:leading-8">{stat.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <MemoryField caption="Each dot is a fact. When one stops being true it becomes a ring: closed, not deleted, and linked to the fact that replaced it." />
-        </header>
       ) : (
         <header className="mt-5">
           <h1 className="text-lg font-medium leading-7 tracking-[-0.02em]">{note.title}</h1>
@@ -127,9 +106,16 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
         </header>
       )}
 
+      {note.stats && (
+        <section aria-labelledby="key-results-title" className="mt-8">
+          <h2 id="key-results-title" className={atlas ? `${label} mb-3 text-ink-3` : 'mb-3 text-xs font-medium text-ink-2'}>Key results</h2>
+          <Metrics items={note.stats} />
+        </section>
+      )}
+
       <div className={atlas ? 'relative' : 'contents'}>
-      {numbered ? (
-        <nav aria-label="On this page" className={`mt-9 border-y border-edge-subtle py-4 xl:absolute xl:right-full xl:top-0 xl:mr-12 xl:mt-0 xl:h-full xl:w-48 xl:border-0 ${atlas ? 'xl:pt-0' : 'xl:pt-[7.5rem]'}`}>
+      {atlas ? (
+        <nav aria-label="On this page" className="mt-9 border-y border-edge-subtle py-4 xl:absolute xl:right-full xl:top-0 xl:mr-12 xl:mt-0 xl:h-full xl:w-48 xl:border-0 xl:pt-0">
           <div className="xl:sticky xl:top-10">
             <p className={`${label} text-ink-3`}>On this page</p>
             <ol className="mt-3 grid gap-x-5 gap-y-0.5 sm:grid-cols-2 xl:grid-cols-1">
@@ -142,7 +128,7 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
                   >
                     <span className={`h-px shrink-0 transition-all duration-300 ${active === item.id ? 'w-5 bg-accent' : 'w-2.5 bg-edge group-hover:bg-ink-3'}`} aria-hidden="true" />
                     <span className="font-mono text-[10px] text-ink-3 tabular-nums" aria-hidden="true">{String(index).padStart(2, '0')}</span>
-                    <span className={atlas ? 'py-1 leading-4' : 'truncate'}>{item.title}</span>
+                    <span className="py-1 leading-4">{item.title}</span>
                   </a>
                 </li>
               ))}
@@ -158,7 +144,7 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
         </nav>
       )}
 
-      <section id="abstract" className={numbered ? 'mt-12' : 'mt-9'} aria-labelledby="abstract-title">
+      <section id="abstract" className={atlas ? 'mt-12' : 'mt-9'} aria-labelledby="abstract-title">
         {sectionHeading('abstract', abstractLabel)}
         <Paragraphs paragraphs={note.abstract} references={note.references} />
       </section>
@@ -184,7 +170,7 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
       )}
 
       {note.sections.map((section, index) => (
-        <section id={section.id} key={section.id} className={numbered ? 'mt-14' : 'mt-10'} aria-labelledby={`${section.id}-title`}>
+        <section id={section.id} key={section.id} className={atlas ? 'mt-14' : 'mt-10'} aria-labelledby={`${section.id}-title`}>
           {sectionHeading(section.id, section.title, index + 1)}
           <Paragraphs paragraphs={section.paragraphs} references={note.references} />
           {section.comparison && <ResearchComparison comparison={section.comparison} />}
@@ -193,12 +179,12 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
       ))}
 
       {note.references.length > 0 && (
-        <section id="references" className={numbered ? 'mt-14 border-t border-edge-subtle pt-8' : 'mt-10 border-t border-edge-subtle pt-7'} aria-labelledby="references-title">
-          {numbered
+        <section id="references" className={atlas ? 'mt-14 border-t border-edge-subtle pt-8' : 'mt-10 border-t border-edge-subtle pt-7'} aria-labelledby="references-title">
+          {atlas
             ? <h2 id="references-title" className={`${label} text-ink-3`}>References</h2>
             : <h2 id="references-title" className="text-sm font-medium leading-6 text-ink">References</h2>}
           {note.samples && <p className="mt-3 text-sm leading-[1.85] text-ink-2">{note.samples.attribution}<Citations ids={note.samples.attributionCitations} references={note.references} /></p>}
-          <ol className={`mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-ink-2 ${numbered ? 'marker:font-mono marker:text-xs marker:text-ink-3' : ''}`}>
+          <ol className={`mt-4 list-decimal space-y-2 pl-5 text-sm leading-6 text-ink-2 ${atlas ? 'marker:font-mono marker:text-xs marker:text-ink-3' : ''}`}>
             {note.references.map(reference => (
               <li id={`ref-${reference.id}`} key={reference.id}>
                 <a href={reference.url} target={reference.url.startsWith('https://') ? '_blank' : undefined} rel={reference.url.startsWith('https://') ? 'noopener noreferrer' : undefined} className="text-link inline-flex min-h-9 items-center gap-1.5">
@@ -212,7 +198,7 @@ export default function ResearchPage({ note }: { note: ResearchNote }) {
 
       {note.records && note.records.length > 0 && (
         <section id="records" className="mt-8" aria-labelledby="records-title">
-          {numbered
+          {atlas
             ? <h2 id="records-title" className={`${label} text-ink-3`}>Experiment records</h2>
             : <h2 id="records-title" className="text-sm font-medium leading-6 text-ink">Experiment records</h2>}
           <ul className="mt-3 space-y-1">

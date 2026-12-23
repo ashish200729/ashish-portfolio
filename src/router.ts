@@ -1,7 +1,8 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import type { Project } from './data/projects';
 import type { ResearchNote } from './data/research';
-import { OG_IMAGE_PATH, researchStructuredData, SITE_NAME, structuredData, type PageMeta } from './data/seo';
+import { withTransition } from './lib/transition';
+import { OG_IMAGE_ALT, OG_IMAGE_PATH, researchStructuredData, SITE_NAME, structuredData, type PageMeta } from './data/seo';
 
 /**
  * A tiny History API router. The site has a small set of pages, so a full
@@ -92,7 +93,7 @@ export function navigate(to: string, options: { replace?: boolean } = {}) {
     return;
   }
   pendingScroll = scroll;
-  listeners.forEach(listener => listener());
+  withTransition(() => listeners.forEach(listener => listener()));
 }
 
 /** Scrolls and moves focus after a route change, once the new page is in place. */
@@ -120,9 +121,9 @@ export function useRouteEffects(pathname: string, meta: PageMeta, project?: Proj
     const site = canonical ? new URL(canonical.href).origin : window.location.origin;
     const image = new URL(imagePath ?? OG_IMAGE_PATH, site).href;
     set('meta[property="og:image"]', 'content', image);
-    set('meta[property="og:image:alt"]', 'content', imageAlt ?? 'Ashish Prajapati, AI engineer and full-stack developer');
+    set('meta[property="og:image:alt"]', 'content', imageAlt ?? OG_IMAGE_ALT);
     set('meta[name="twitter:image"]', 'content', image);
-    set('meta[name="twitter:image:alt"]', 'content', imageAlt ?? 'Ashish Prajapati, AI engineer and full-stack developer');
+    set('meta[name="twitter:image:alt"]', 'content', imageAlt ?? OG_IMAGE_ALT);
     document.head.querySelectorAll('meta[data-scholar-meta]').forEach(node => node.remove());
     if (research?.kind === 'working-paper') {
       const tags: Array<[string, string]> = [['citation_title', research.title], ['citation_author', SITE_NAME]];

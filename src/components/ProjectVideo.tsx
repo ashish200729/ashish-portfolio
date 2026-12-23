@@ -37,13 +37,13 @@ export default function ProjectVideo({ video }: { video: Video }) {
   };
 
   return (
-    <figure className="mt-4">
+    <figure>
       <button
         type="button"
         onClick={toggle}
         aria-label={`${playing ? 'Pause' : 'Play'} the ${video.title}`}
         aria-describedby="project-video-description"
-        className="relative block w-full overflow-hidden rounded-2xl bg-canvas-raised"
+        className="relative block w-full overflow-hidden rounded-2xl border border-edge-subtle bg-canvas-raised"
       >
         <video
           ref={ref}
@@ -64,10 +64,8 @@ export default function ProjectVideo({ video }: { video: Video }) {
           <source src={video.src} type="video/mp4" />
         </video>
         {!playing && (
-          <span className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-            <span className="flex size-12 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm">
-              <Play size={18} fill="currentColor" className="translate-x-px" />
-            </span>
+          <span className="absolute bottom-3 left-3 flex size-10 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm sm:bottom-4 sm:left-4" aria-hidden="true">
+            <Play size={16} fill="currentColor" className="translate-x-px" />
           </span>
         )}
       </button>

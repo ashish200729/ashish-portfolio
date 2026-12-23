@@ -1,36 +1,40 @@
-import { BookOpenText, Folder, Moon, Sun, UserRound } from 'lucide-react';
-import AvatarStatus from './AvatarStatus';
+import { Moon, Sun } from 'lucide-react';
 import Link from './Link';
 import { useTheme } from '../context/theme';
+import { PROFILE } from '../data/profile';
+import { withTransition } from '../lib/transition';
 import { usePathname } from '../router';
+
+const PAGES = [
+  { label: 'Work', to: '/projects' },
+  { label: 'Research', to: '/research' },
+] as const;
+
+const linkClass = 'inline-flex min-h-10 items-center text-[13px] transition-colors hover:text-ink';
 
 export default function SiteHeader() {
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
-  const projectsActive = pathname === '/projects' || pathname.startsWith('/projects/');
-  const researchActive = pathname === '/research' || pathname.startsWith('/research/');
   const nextTheme = theme === 'dark' ? 'light' : 'dark';
   return (
-    <header id="home" className="reading-column pt-10 sm:pt-[72px]">
-      <div className="flex items-center justify-between gap-2 sm:gap-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <AvatarStatus />
-          <div className="min-w-0">
-            <p className="text-[15px] font-medium leading-6">Ashish<span className="sr-only min-[420px]:not-sr-only"> Prajapati</span></p>
-            <p className="text-xs leading-[18px] text-ink-2">AI engineer<span className="max-[459px]:sr-only"> & full-stack developer</span></p>
-          </div>
-        </div>
-        <nav aria-label="Main navigation" className="flex shrink-0 items-center gap-1">
-          <div className="flex rounded-full bg-canvas-raised p-0.5">
-            <Link to="/projects" className={`icon-button ${projectsActive ? 'text-ink' : ''}`} aria-label="Projects" title="Projects" aria-current={pathname === '/projects' ? 'page' : projectsActive ? 'location' : undefined}><Folder size={15} /></Link>
-            <Link to="/research" className={`icon-button ${researchActive ? 'text-ink' : ''}`} aria-label="Research and writing" title="Research & writing" aria-current={pathname === '/research' ? 'page' : researchActive ? 'location' : undefined}><BookOpenText size={15} /></Link>
-            <Link to="/#hire" className="icon-button" aria-label="About" title="About"><UserRound size={15} /></Link>
-          </div>
-          <button type="button" className="icon-button" onClick={toggleTheme} aria-label={`Switch to ${nextTheme} mode`} title={`Switch to ${nextTheme} mode`}>
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
-        </nav>
-      </div>
+    <header className="reading-column flex items-center justify-between gap-3 pt-8 sm:pt-[72px]">
+      <Link to="/" className="flex min-w-0 items-center gap-3 rounded-xl">
+        <img src="/image.jpg" alt="" width="44" height="44" className="size-11 shrink-0 rounded-xl object-cover" />
+        <span className="min-w-0">
+          <span className="block text-[15px] font-medium leading-6 tracking-[-0.01em]">Ashish<span className="max-[479px]:hidden"> Prajapati</span></span>
+          <span className="block whitespace-nowrap text-xs leading-[18px] text-ink-2"><span className="min-[480px]:hidden">AI engineer</span><span className="max-[479px]:hidden">{PROFILE.role}</span><span className="sr-only">, home</span></span>
+        </span>
+      </Link>
+      <nav aria-label="Main navigation" className="flex shrink-0 items-center gap-4 sm:gap-5">
+        {PAGES.map(page => {
+          const inside = pathname === page.to || pathname.startsWith(`${page.to}/`);
+          return <Link key={page.to} to={page.to} className={`${linkClass} ${inside ? 'text-ink' : 'text-ink-2'}`} aria-current={pathname === page.to ? 'page' : inside ? 'location' : undefined}>{page.label}</Link>;
+        })}
+        <Link to="/#about" className={`${linkClass} text-ink-2 max-sm:hidden`}>About</Link>
+        <button type="button" className="icon-button -ml-1.5 -mr-2.5" onClick={() => withTransition(toggleTheme)} aria-label={`Switch to ${nextTheme} mode`} title={`Switch to ${nextTheme} mode`}>
+          {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+        </button>
+      </nav>
     </header>
   );
 }

@@ -25,12 +25,17 @@ colors:
   dark-highlight: "rgb(113 70 50)"
   dark-highlight-ink: "rgb(255 240 230)"
 typography:
-  display:
+  statement:
+    fontFamily: "Geist, system-ui, sans-serif"
+    fontSize: "22px"
+    fontWeight: 500
+    lineHeight: 1.4
+    letterSpacing: "-0.025em"
+  highlights-title:
     fontFamily: "Caveat, cursive"
     fontSize: "38px"
     fontWeight: 400
     lineHeight: 1
-    letterSpacing: "-0.02em"
   body:
     fontFamily: "Geist, system-ui, sans-serif"
     fontSize: "14px"
@@ -80,29 +85,39 @@ components:
 
 ## Overview
 
-**Creative North Star: "Let the work speak quietly."**
+**Creative North Star: "A page about a person, with the work in the middle."**
 
-Use the palette tokens above and Geist typography. Keep the introduction compact, give projects room, and preserve the distinction between reading and browsing work. The handwritten Highlights title provides one human accent.
+This is a portfolio, not a product landing page (user decision, 2026-12-23). It introduces Ashish in his own words at reading size, shows three products in one row, then lists the record. There are no oversized headlines, call-to-action buttons, full-width product cards, or scroll effects.
+
+The warmth comes from three small things: the peach marks on his roles, the handwritten “Highlights”, and the cat. The product previews carry the rest of the color.
 
 ## Colors
 
-Use canvas and raised canvas for tonal depth. Olive-gray text creates hierarchy; peach highlights emphasize the two professional roles. Dark mode translates the same hierarchy onto a dark olive canvas. Tokens originate in `src/index.css`; Tailwind maps them to semantic names.
+Use canvas and raised canvas for tonal depth. Olive-gray text creates hierarchy. The peach highlight marks only the two roles in the introduction, and text selection. Dark mode translates the same hierarchy onto a dark olive canvas. Tokens originate in `src/index.css`; Tailwind maps them to semantic names.
 
 Small text on a raised canvas uses secondary ink, rather than tertiary ink, to meet contrast requirements.
 
 ## Typography
 
-Self-host Geist for body, headings, navigation, and labels. Reserve Caveat for Highlights. Body paragraphs use a relaxed line height; project titles use medium weight and restrained tracking. The primary heading remains available to assistive technology, while the visible introduction uses prose.
+Self-host Geist for everything except the “Highlights” title, which is Caveat at 38px. Nothing in Geist on the home page is larger than the 22px opening line (20px on phones). The introduction is 15px, section text is 14px, and section titles, dates, and captions are 12px.
 
 ## Layout
 
-The reading container is 624px including 32px side padding on larger screens, leaving a 560px reading measure. The project showcase is 1064px including padding, leaving 1000px for three equal columns with 24px gaps. Below 640px, projects form one column with 24px page padding.
+The header, text, and footer share one 624px reading column (560px of text) on every page. Only Highlights is wider: a 1064px column holding three equal tiles, about 317px each. Below 768px the tiles stack in one column.
 
-The full GitHub year scales to its container; below 480px it splits into two half-year rows, with no scrollbars or hidden days. Below 420px the header uses the first name to keep the three navigation icons readable, and below 460px the role line shortens to "AI engineer" so it stays on one line; the full name and roles remain available to assistive technology and in the About section.
+The home page runs in this order: introduction, Highlights, Experience, Research & writing, Education, About with the GitHub year, Contact, footer.
+
+The full GitHub year scales to its container; below 480px it splits into two half-year rows, with no scrollbars or hidden days. Below 480px the header shows the first name and a shorter role, and below 640px it drops About, which is on the page anyway.
+
+## Motion
+
+- **Load:** the introduction and Highlights rise 8px and fade in once. Nothing else animates on scroll.
+- **Pages:** navigation runs in a view transition. Opening a tile grows its image into the project page's image or film. The theme switch cross-fades the same way. Browsers without the API, and reduced motion, switch instantly. Back and forward are left to the browser.
+- **Hover:** a tile's image grows by 2%.
 
 ## Visitor count
 
-The footer on the home page begins with a two-line visitor note above the copyright row: one sentence in secondary ink with the visitor's ordinal emphasized, then a quiet tertiary line with the running total and a small pulsing accent dot that respects reduced motion. Nothing visitor-related appears near the top of the page.
+The home page footer is one quiet line: copyright, the visitor sentence with the visitor’s ordinal emphasized, and the current song. Nothing visitor-related appears near the top of the page.
 
 ## Elevation & Depth
 
@@ -110,23 +125,31 @@ Main surfaces remain flat, using pale preview backgrounds and fine borders. Avoi
 
 ## Shapes
 
-Project previews are gently rounded rectangles with a 1.7:1 aspect ratio. Avatar corners are softer than a square, while navigation and icon buttons are circular. Peach word highlights have small corners.
+Tiles have 16px corners and an inside hairline, so light and dark previews both keep an edge. The avatar has 12px corners, and icon buttons are circular.
 
 ## Components
 
-Highlights show four featured projects, in one row on wide screens and a two-by-two grid below that, as a logo or line-glyph preview, one title, and an arrow; no subtitles, descriptions, technology lists, or years. Each preview and title form one link to the project's own page, with an All projects link beside the heading. `/projects` lists every project in quiet rows (glyph, name, one-line summary, status and year). A project page is deliberately short and uses the reading column: back link, mark, name and summary, one meta line, a single short paragraph, at most three one-line points, the stack on one line, and only public links. A project with a real product film (Ventmark) shows it after the meta line as a 16:9 rounded video that autoplays muted and loops, with no browser controls. The whole frame is one button that pauses and resumes it, with a small play icon while paused. Visitors who prefer reduced motion or have data saver on get the poster and play icon instead of autoplay. A one-line caption gives its length, and a screen-reader description covers the on-screen text. Line glyphs inherit text color so they work in both themes; MusterBot's pixel robot is the one exception and keeps its brand orange and white eyes, which read on both themes. Experience entries do not expand and link to verified company websites, except a confidential entry.
+### Previews
 
-The header's folder icon links directly to Projects, the book icon links to Research & writing, and the person icon leads to About. Each has an accessible name, with an active state for project and research pages. A compact Research & writing section follows Experience on the home page, showing at most three recent titles with dates on wider screens and a link to all writing. Each home row stays on one line: keep paper titles short (about 45 characters), and a longer one truncates there while reading in full elsewhere. The research index retains fuller summaries, clamped to two lines, with balanced title wrapping. Working papers use a clear abstract, section links, citations, native audio controls where relevant, and interactive figures backed by readable data tables; they inherit the same typography, palette, and theme. Research share images use the same restrained type and palette, with actual sample waveforms where available.
+Each tile shows **one part of the product, large enough to read at 317px wide**, on a backdrop from that product's own world: Orbit's soft gradient, MusterBot's pixel desert, Ventmark's dotted black. A whole window shrunk to tile size is unreadable, so never use one. Export at 1200×750 WebP. The interface shown must be real, captured from the product or the demo on its own website, and a project page's caption says which.
 
-A paper can opt into the `signal` theme (`theme: 'signal'` in `src/data/research.ts`); only the Hitherto paper uses it, and only on its own page. Inside that page the accent becomes one strong blue (`22 82 240`, `128 166 255` in dark mode) and figures sit on a deep navy panel; the site header, footer, and every other page keep the olive palette. It adds small uppercase monospace labels (eyebrow, back link, step and section numbers), a larger regular-weight title, a bordered three-cell stat grid, numbered section headings, and a contents list that becomes a sticky left rail with an active-section marker at 1280px and wider. An animated canvas above the abstract shows facts as dots that become hollow rings when superseded, linked to their replacement; it is decorative, captioned in text, pauses off screen and in background tabs, and draws a still frame for reduced motion. Figures are data-driven: a stepped valid-time timeline that autoplays only while visible and stops once the visitor chooses a step, a recall pipeline with flowing dashes and stages that light in turn, bars that grow in once and glide between measures, and plain tables. Each keeps a readable text or table equivalent, on the page and in the crawlable fallback.
+Under a tile: name, one number or status, and a one-sentence summary.
 
-A confidential experience entry is a non-link row: its placeholder name and logo are blurred (aria-hidden, with a screen-reader label saying the company name is withheld) and a small lock replaces the external arrow.
+### Pages
 
-Experience uses a native list of compact rows with 24px logos, company and role side by side, and dates aligned on the right at desktop sizes, with no descriptions. Founder roles link to their project page; internships link to the company site. Logos retain a white backdrop for legibility in both themes. Rows have a minimum 44px target and no dividers. On mobile, the date moves below the company and role without wrapping. Location stays in the link's hover title and accessible description.
+A project page uses the reading column in this order: back link, mark, name and summary, one meta line, public links, up to three numbers, product image or film, one paragraph on the problem, What I built, What it builds on, How it fits together (only for multi-part systems), Engineering decisions, Limits and status, and the stack. Sections without content are left out, so small projects stay short.
 
-Cursor status opens on avatar hover or keyboard focus; the status button also toggles it on tap. The popover remains open while the pointer moves into it and closes with Escape or an outside tap. Its content is labeled as last recorded activity. Spotify shows live or last-played activity when available, otherwise the selected song labeled On repeat. Theme buttons name the destination theme and retain a visible focus outline.
+A film is a 16:9 rounded video that autoplays muted and loops, with no browser controls. The whole frame is one button that pauses and resumes it, with a small play icon in the lower left while paused so it doesn’t cover the title. Visitors who prefer reduced motion or have data saver on get the poster and play icon instead of autoplay. A one-line caption gives its length, and a screen-reader description covers the on-screen text. Line glyphs inherit text color so they work in both themes; MusterBot’s pixel robot keeps its brand orange and white eyes. 
 
-Text links use subtle underlines. Icon buttons use tonal hover feedback. Hover movement and the cursor cat respect reduced motion.
+The header has three words, Work, Research, and About, plus the theme button. The current section is ink and the others are secondary. The research index retains fuller summaries, clamped to two lines, with balanced title wrapping. Working papers use a clear abstract, section links, citations, native audio controls where relevant, and interactive figures backed by readable data tables; they inherit the same typography, palette, and theme. Research share images use the same restrained type and palette, with actual sample waveforms where available.
+
+A working paper shows up to three Key results between its cover and abstract. Figures are data-driven, and each keeps a readable text or table equivalent, on the page and in the crawlable fallback.
+
+Experience, research, and education share one row (`Entry` in `src/components/Section.tsx`): name, quieter role, date on the right, and at most two short lines below. Experience adds a 24px logo, or a briefcase where there is none. On phones the date moves under the name.
+
+The song shows live or last-played activity when available, otherwise the selected song labeled On repeat. Theme buttons name the destination theme and retain a visible focus outline. Contact is one sentence, the email address, and a Copy button that turns into a check.
+
+Actions are text links with subtle underlines, not buttons. Icon buttons use tonal hover feedback. Hover movement and the cursor cat respect reduced motion.
 
 ## Do's and Don'ts
 

@@ -8,13 +8,14 @@ Personal portfolio for Ashish Prajapati, built with React, TypeScript, Vite, Tai
 - Responsive portfolio sections for hero, experience, projects, about, and contact.
 - Light/dark theme with persisted preference.
 - A full-year GitHub activity graph that fits without horizontal scrolling; small screens show two halves of the year.
-- Spotify now-playing activity with a selected-song fallback and retry, powered by server-side environment variables.
-- Four featured projects on the landing page, a full `/projects` index, and a detail page per project at `/projects/<slug>`, all driven by `src/data/projects.ts`.
-- An optional product film on a project page (Ventmark's launch film), with its share image and `VideoObject` structured data.
+- Spotify now-playing activity with a selected-song fallback, powered by server-side environment variables.
+- Three flagship projects as highlights on the home page, a tiered `/projects` index (flagship, other selected work, earlier and retired), and a detail page per project at `/projects/<slug>`, all driven by `src/data/projects.ts`.
+- An optional product film or product screenshot on a project page. Films add a share image and `VideoObject` structured data.
 - Recent research and writing below Experience, plus a full `/research` index and individual working-paper or article pages.
-- Minimal experience rows, including one whose employer name and logo are blurred. The site's code contains only a placeholder; the real names deliberately appear only in the downloadable résumé.
-- Cursor activity on avatar hover, keyboard focus, or tap; accessible navigation; and a draggable cursor cat that respects reduced motion.
-- Self-hosted Geist and Caveat fonts, with their licenses in `public/fonts`.
+- Experience with one short summary per role, plus education, driven by `src/data/experience.ts`.
+- Name, headline, contact details, and availability live once in `src/data/profile.ts`; the pages, the SEO build, the résumé, and the share card all read them from there.
+- View transitions between pages and themes, and a draggable cursor cat, all of which respect reduced motion.
+- Self-hosted Geist and Caveat, with their licenses in `public/fonts`.
 - A live visitor note at the end of the home page (“Congratulations, you are the 486th visitor of this site”): a past baseline of 485 (`src/data/site.ts`) plus one for each new visitor recorded by `/api/visitors`. A visitor is counted once per day using a salted hash, so no IP address is stored.
 - Vercel-ready API route for `/api/spotify/now-playing`, and `vercel.json` rewrites so deep links such as `/projects/agentui` load.
 
@@ -22,7 +23,7 @@ Personal portfolio for Ashish Prajapati, built with React, TypeScript, Vite, Tai
 
 `npm run build` generates static HTML for the home page, `/projects`, `/research`, every project, and every research article. Each has its own title, description, canonical URL, Open Graph and Twitter tags, JSON-LD, and a crawlable no-JavaScript fallback (`scripts/seo-plugin.ts`). The build also writes `sitemap.xml`, `robots.txt`, and `404.html` (served with a real 404 status).
 
-The site URL comes from `SITE_URL`, then Vercel's production domain, then the canonical `https://www.ashishprajapati.me` fallback. An empty `SITE_URL` does not override the fallback. The Google Search Console HTML verification file is in `public/` and is served unchanged from the site root after deployment. The optional `GOOGLE_SITE_VERIFICATION` variable supports the alternative meta-tag method.
+The site URL comes from `SITE_URL`, then Vercel's production domain, then the canonical `https://www.ashishprajapati.site` fallback. An empty `SITE_URL` does not override the fallback. The Google Search Console HTML verification file is in `public/` and is served unchanged from the site root after deployment. The optional `GOOGLE_SITE_VERIFICATION` variable supports the alternative meta-tag method.
 
 ### Add research or writing
 
@@ -30,9 +31,7 @@ Add an entry to `RESEARCH_NOTES` in `src/data/research.ts` with a unique slug, t
 
 The research index, three most recent home-page entries, article routes, crawlable fallbacks, structured data, and sitemap entries are generated from the same data. Entries sort by `publishedAt` when supplied, otherwise by `createdAt`. The build checks duplicate slugs, citation IDs, figures, project links, and local assets so a new entry does not silently create broken pages. A project can link to a note by setting its `researchSlug` in `src/data/projects.ts`.
 
-A section can carry one `figure`: `bars` (a few systems over selectable measures, values from 0 to 1), `timeline` (steps on a valid-time axis), `pipeline` (inputs fused into ordered stages), or `table`. The build rejects bars outside 0–1, timeline facts off the axis, and rows with the wrong number of cells, and the crawlable fallback renders every figure as lists and tables. Set `theme: 'signal'` with an `eyebrow` and up to three `stats` for the Hitherto-style page; omit it for the default reading layout.
-
-The Hitherto paper's numbers come from `docs/eval/results.json`, `longmemeval.json`, and `locomo.json` in its repository, copied to `public/assets/research/hitherto/` as downloadable records. If those runs are regenerated, copy the files again and update the figures and text in `src/data/research.ts` to match.
+A section can carry one `figure`: `bars` (a few systems over selectable measures, values from 0 to 1), `timeline` (steps on a valid-time axis), `pipeline` (inputs fused into ordered stages), or `table`. The build rejects bars outside 0–1, timeline facts off the axis, and rows with the wrong number of cells, and the crawlable fallback renders every figure as lists and tables. Every note needs a one-line `result`, which is what the home page and index show. Up to three `stats` appear as Key results above the abstract.
 
 For the Pocket TTS working paper, regenerate its printable PDF after editing the note (Node with TypeScript stripping, `uv`, and Arial or DejaVu Sans are required):
 
@@ -52,6 +51,19 @@ For another entry, substitute its slug and output path. If it has no WAV sample,
 
 ```sh
 node --experimental-strip-types --input-type=module -e "import { RESEARCH_COLLECTION } from './src/data/research.ts'; process.stdout.write(JSON.stringify(RESEARCH_COLLECTION));" | uv run --no-project --with 'pillow==13.0.0' python scripts/render-research-social.py --collection --output public/assets/research/social.png
+```
+
+### Add a project
+
+Add an entry to `PROJECTS` in `src/data/projects.ts` and choose its `tier`. Flagships appear on the home page and need a `result`, a `stat`, and a 16:10 `cover` (see Previews in `DESIGN.md`); the build fails if there aren't exactly three. Say what you `built` separately from the `foundation` it stands on, and keep `status` honest (a service that is down is not Live). `metrics`, `shot`, `parts`, `decisions`, and `limits` are optional. When you remove or merge a project, add a redirect in `vercel.json`.
+
+### Update the résumé and share card
+
+The résumé takes its contact details, dates, and education from the site's data; its bullet points are in the script. It fails rather than spill onto a second page. Rerun both after changing `src/data/profile.ts`, `experience.ts`, or the flagship projects:
+
+```sh
+uv run --no-project --with reportlab --with fonttools --with brotli python scripts/render-resume.py
+uv run --no-project --with pillow python scripts/render-og.py
 ```
 
 ### Add a project film
@@ -106,7 +118,7 @@ SPOTIFY_REFRESH_TOKEN=your_refresh_token_here
 
 ### Live visitor counter
 
-The count needs a small key-value store. In the Vercel dashboard open **Storage**, add **Upstash Redis** from the Marketplace, and connect it to this project. That injects `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which `/api/visitors` reads (`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` also work). Redeploy afterwards. The first recorded visit shows 486. Until the store is connected, the page shows the baseline, 485, without the live dot. Change `VISITOR_BASELINE` if the starting number should differ.
+The count needs a small key-value store. In the Vercel dashboard open **Storage**, add **Upstash Redis** from the Marketplace, and connect it to this project. That injects `KV_REST_API_URL` and `KV_REST_API_TOKEN`, which `/api/visitors` reads (`UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` also work). Redeploy afterwards. The first recorded visit shows 486. Until the store is connected, the page shows the baseline, 485. Change `VISITOR_BASELINE` if the starting number should differ.
 
 Spotify setup details are in `SPOTIFY_SETUP.md`. Without these values, the portfolio shows the selected song, “Finding Her” by Kushagra, Bharath, and Saaheal, labeled “On repeat.” Real Spotify activity takes precedence when available. Vite's frontend-only server also uses this fallback.
 
