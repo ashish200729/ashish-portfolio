@@ -28,6 +28,14 @@ const GLYPHS: Record<string, ReactNode> = {
       <path d="M55 28C55 43 43 55 28 55H12L23 44H28C37 44 44 37 44 28V23L55 12Z" />
     </g>
   ),
+  // Dolphin's own mark (dolphin-app/public/icon.svg) without its tile, scaled from its 32-unit grid.
+  dolphin: (
+    <g transform="translate(-8 -8) scale(2)" fill="currentColor" stroke="none">
+      <circle cx="9" cy="11" r="3" />
+      <circle cx="10" cy="20" r="4" />
+      <path d="M14 6H16A10 10 0 0 1 16 26C19 19 18 12 14 6Z" />
+    </g>
+  ),
   // OpenWarp's own mark (src/components/brand.tsx): three warp threads crossing one weft, scaled from its 24-unit grid.
   openwarp: (
     <g transform="scale(2)" strokeWidth="2.6" strokeLinecap="butt" strokeLinejoin="miter">

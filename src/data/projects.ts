@@ -227,6 +227,60 @@ export const PROJECTS: Project[] = [
     },
   },
   {
+    slug: 'dolphin',
+    name: 'Dolphin',
+    summary: 'A personal agent for India that you can type to or call, in ten Indian languages and English.',
+    role: 'Co-creator & engineer',
+    period: 'Dec 2026',
+    year: '2026',
+    status: 'Live',
+    tier: 'selected',
+    result: 'It answers a call in about 1.2 seconds, works in seven connected apps, and by default asks before it changes anything.',
+    metrics: [
+      { value: '10', label: 'Indian languages, by voice and in writing' },
+      { value: '1.2 s', label: 'Typical pause before it answers on a call' },
+      { value: '7', label: 'Connected apps, from Gmail to GitHub' },
+    ],
+    mark: 'dolphin',
+    overview:
+      'Most assistants expect English and stop at advice. Dolphin answers in the language and script you use, Hinglish included, and then does the work: it searches, reads files, remembers, reminds you, and acts in Gmail, Calendar, Drive, Docs, Sheets, GitHub, and LinkedIn.',
+    built:
+      'The agent runtime, voice calls, dictation, background work, approvals, file reading, and the chat and landing page. My teammate Haseeth Vardhan built sign-in, the first versions of memory and the app connections, and the Android release. We made it as team DayOne for the Sarvam Year-End Hackathon.',
+    foundation:
+      'Sarvam AI’s models hear, think, speak, and read scans. Exa searches the web, and Composio connects the apps.',
+    parts: [
+      { name: 'App', detail: 'One Expo codebase for the web and Android. It holds a single chat, and a call is part of that chat.' },
+      { name: 'Voice call', detail: 'Saaras writes down speech as it arrives, Sarvam 105B answers, and Bulbul speaks each sentence while the next is being written.' },
+      { name: 'Agent', detail: 'One runtime behind the chat, calls, and background work. It retries when a model drops out, resumes where it stopped, and ends at set limits.' },
+      { name: 'Memory', detail: 'Facts, rules, past conversations, and reminders in PostgreSQL. You can read and delete them.' },
+    ],
+    decisions: [
+      { title: 'Go quiet first, decide after', text: 'Any sound from the caller pauses Dolphin’s voice. Real words drop the rest of the answer; a cough or a “haan” lets it carry on.' },
+      { title: 'What you approve is what happens', text: 'Reading is free, but a change waits on a card unless you’ve chosen to always allow that kind. The server stores the exact call behind that card, so the answer can come after a restart or from another device.' },
+      { title: 'A mail can’t plant a memory', text: 'After Dolphin reads something a stranger wrote, a yes-or-no model checks whether you asked for the save or delete. It writes no text, so there is nothing to talk it into. In our 50 test questions about mails and memories it got none wrong and passed the unsure ones to the larger model.' },
+      { title: 'Never do it twice', text: 'The start of an action is saved before it runs. If the server dies halfway, Dolphin says it doesn’t know whether it finished instead of sending the mail again.' },
+    ],
+    limits:
+      'It can’t pay for anything or use your contacts, SMS, or WhatsApp. It needs a connection and an account, and what you say and write goes to Sarvam to be answered. There is no iPhone release yet. The language and safety checks are our own.',
+    stack: ['TypeScript', 'React Native', 'Expo', 'NestJS', 'PostgreSQL', 'Prisma', 'Sarvam AI'],
+    links: [{ label: 'usedolphin.app', url: 'https://usedolphin.app', kind: 'website' }, repo('dolphin')],
+    video: {
+      src: '/assets/projects/dolphin/demo.mp4',
+      poster: '/assets/projects/dolphin/demo-poster.jpg',
+      title: 'One uncut call with Dolphin',
+      description:
+        'A 15-second demo of one uncut call in the real app, captioned on screen. Dolphin says: Hi! How’s your day been? The caller answers in Hinglish: It’s Mummy’s birthday! Send a two-line wish in Marathi to the chat. Thanks, bye! The wish appears in the chat in Marathi while the call is still going, and Dolphin says: It’s in the chat. Okay, bye! It ends on “Said in Hinglish. Written in Marathi.” Labels show which Sarvam model is hearing, thinking, or speaking. The caller is a synthetic voice.',
+      seconds: 15,
+      width: 1920,
+      height: 1080,
+      uploadDate: '2026-12-27',
+    },
+    socialImage: {
+      src: '/assets/projects/dolphin/social.png',
+      alt: '“Hand over the task. Get back the work.” beside the Dolphin app on a phone, above a sea made of tasks in several languages.',
+    },
+  },
+  {
     slug: 'stratum',
     name: 'Stratum',
     summary: 'A Rust vector database that estimates when it is safe to stop searching.',
