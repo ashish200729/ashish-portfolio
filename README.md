@@ -89,6 +89,16 @@ ffmpeg -ss 2.5 -i "$OUT/launch.mp4" -frames:v 1 -q:v 4 "$OUT/launch-poster.jpg"
 cp ../musterbot/apps/site/public/og.png "$OUT/social.png"
 ```
 
+Dolphin's demo is the one on its own website, 1920×1080 at 60 fps, 5.5 MB, already faststart, so it is copied as is. The poster is a frame from the middle of the caller's sentence, and the share image is Dolphin's own site card reduced to a 256-color PNG:
+
+```sh
+SRC=../dolphin/dolphin-app/public
+OUT=public/assets/projects/dolphin
+cp "$SRC/demo.mp4" "$OUT/demo.mp4"
+ffmpeg -ss 7.3 -i "$OUT/demo.mp4" -frames:v 1 -vf scale=1280:720:flags=lanczos -q:v 3 "$OUT/demo-poster.jpg"
+ffmpeg -i "$SRC/og.jpg" -frames:v 1 -vf "split[a][b];[a]palettegen=stats_mode=full[p];[b][p]paletteuse=dither=none" "$OUT/social.png"
+```
+
 ## Tech Stack
 
 - React 18
